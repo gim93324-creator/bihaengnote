@@ -1,7 +1,7 @@
 "use strict";
 const root=document.getElementById("app"),live=document.getElementById("live");
 const DAY=86400000, LS="takeoff-anon-v1";
-const paths=["home","learn","quiz","concepts","calendar","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"];
+const paths=["home","learn","quiz","vocab","grammar","concepts","calendar","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"];
 let D,me={signedIn:false,sync:false}, S={}, dirty=false, saveTimer, syncing=Promise.resolve(), syncNote="", section="home";
 let focusImmersive=false;
 let focusTimer={total:25*60,remaining:25*60,end:0,interval:0};
@@ -26,7 +26,7 @@ const learned=()=>D.questions.filter(q=>S.answers[q.id]);
 const due=()=>D.questions.filter(q=>S.answers[q.id]?.due<=Date.now());
 const targets=()=>D.exams.filter(e=>dateTime(e[1],"09:20")>Date.now());
 const planExam=()=>D.exams.find(e=>e[0]===S.exam)||targets()[0];
-const learnTabs=()=>tab("learn","오늘 학습")+tab("quiz","문제·오답")+tab("concepts","파트별 개념")+tab("calendar","시험 일정")+tab("roadmap","48주 로드맵");
+const learnTabs=()=>tab("learn","오늘 학습")+tab("quiz","문제·오답")+tab("vocab","단어 암기")+tab("grammar","문법 공부")+tab("concepts","파트별 개념")+tab("calendar","시험 일정")+tab("roadmap","48주 로드맵");
 const careerTabs=()=>tab("career","지원 준비도")+tab("feed","채용 소식")+tab("credentials","자격·프로그램")+tab("interview","면접·4주 준비");
 function accountLink(){const a=Q("#account");a.textContent=me.signedIn?"내 기록":me.login?"로그인":"내 기록";a.setAttribute("href",me.signedIn||!me.login?"#profile":"/auth/login?return_to="+encodeURIComponent("/#"+section));a.target=me.signedIn?"_self":"_top";}
 const scene1='<svg class="scene" viewBox="0 0 300 145" role="img" aria-label="직원이 벽에 종이 시간표를 올려 붙이는 장면"><rect width="300" height="145" rx="15" fill="#eff6ea"/><path d="M15 127h270" stroke="#617c6c" stroke-width="3"/><rect x="150" y="15" width="100" height="83" rx="5" fill="#fff" stroke="#193447" stroke-width="3"/><path d="M170 41h59m-59 13h59m-59 13h35" stroke="#193447" stroke-width="3"/><circle cx="105" cy="53" r="17" fill="#eab28c" stroke="#193447" stroke-width="3"/><path d="M105 73v34m0-27 50-30m-50 56-17 19m17-19 20 19" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round"/></svg>';
@@ -222,7 +222,7 @@ function speakQuestion(q){
  synth.cancel();const gen=++voiceVersion;const voices=synth.getVoices().filter(x=>/^en/i.test(x.lang));
  const speakOne=(i)=>{if(i>=lines.length||gen!==voiceVersion)return;const u=new SpeechSynthesisUtterance(lines[i].replaceAll("..."," . "));u.lang="en-US";u.rate=S.practiceMode==="test"?1:.89;if(lines.length>1&&voices.length>1)u.voice=voices[i%Math.min(2,voices.length)];u.onend=()=>setTimeout(()=>speakOne(i+1),320);synth.speak(u);};speakOne(0);
 }
-const pages={home,learn,quiz:quizPage,concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about};
+const pages={home,learn,quiz:quizPage,vocab:()=>studyGuide.vocab(),grammar:()=>studyGuide.grammar(),concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about};
 function themeButtons(){return '<div class="theme-switch" role="group" aria-label="테마 선택"><button class="btn compact light" data-theme="cozy" aria-pressed="'+(S.theme!=="pink")+'">☾ 포근한 밤</button><button class="btn compact light" data-theme="pink" aria-pressed="'+(S.theme==="pink")+'">✦ 핑크공주</button></div>';}
 function switchTheme(v){if(!["cozy","pink"].includes(v))return;S.theme=v;save();render();}
 function render(move=false){
@@ -232,7 +232,7 @@ function render(move=false){
  if(v==="main")return;
  section=paths.includes(v)?v:"home";
  if(section!=="focus")focusImmersive=false;
- document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap","vocab","grammar","quiz"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  focusSound.rememberPanel();focusYouTube.rememberPanel();
  root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
  if(focusImmersive){
@@ -315,6 +315,7 @@ root.addEventListener("change",e=>{
 /* PERSONAL_ART_MODULE */
 /* FOCUS_SOUND_MODULE */
 /* FOCUS_EXTRAS_MODULE */
+/* STUDY_GUIDE_MODULE */
 async function start(){
  try{
   const [data,identity]=await Promise.all([fetch("/api/content").then(x=>{if(!x.ok)throw Error();return x.json()}),fetch("/api/me").then(x=>x.json()).catch(()=>({}))]);D=data;me=identity;

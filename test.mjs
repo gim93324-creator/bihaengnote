@@ -51,7 +51,7 @@ test("all browser views render and key client behaviors are functional",async()=
  vm.runInContext(await (await worker.fetch(new Request("https://test.example/assets/app.js"),{})).text(),ctx);
  await new Promise(r=>setImmediate(r));
  assert.match(root.innerHTML,/토익 학습 시작/);
- for(const route of ["learn","quiz","calendar","concepts","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"]){
+ for(const route of ["learn","quiz","calendar","concepts","roadmap","vocab","grammar","focus","village","career","feed","credentials","interview","settings","profile","about"]){
   location.hash="#"+route;vm.runInContext("render()",ctx);assert.match(root.innerHTML,/<h1>/,route);if(route==="settings")assert.match(root.innerHTML,/내 테마 가져오기/);}
  location.hash="#quiz";vm.runInContext("render()",ctx);
  assert.match(root.innerHTML,/ETS 공식 예제 자료/);
@@ -100,10 +100,21 @@ test("offline update download has only public quiz questions and exam dates",asy
  assert.ok(p.exams.every(e=>e.length===7&&e.slice(1).every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))));
 });
 
-test("focus favorites load only a privacy-enhanced YouTube frame, on demand",async()=>{
+test("focus favorites do not allow embedding external frames",async()=>{
  const base="https://test.example", page=await worker.fetch(new Request(base),{});
  const p=page.headers.get("content-security-policy");
- assert.match(p,/frame-src https:\/\/www\.youtube-nocookie\.com;/);
+ assert.match(p,/frame-src 'none';/);
  assert.match(p,/connect-src 'self';/);
  assert.doesNotMatch(await page.text(),/www\.youtube-nocookie\.com/);
+});
+
+test("study guide has unique original word cards and valid grammar checks",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const [words,lessons]=JSON.parse(await readFile("src/study-guide.json","utf8"));
+ assert.equal(words.length,36);assert.equal(lessons.length,12);
+ assert.equal(new Set(words.map(x=>x.id)).size,words.length);
+ for(const band of ["foundation","core","stretch"])assert.equal(words.filter(x=>x.band===band).length,12);
+ assert.ok(words.every(x=>x.example&&x.translation&&x.collocation));
+ assert.equal(new Set(lessons.map(x=>x.id)).size,lessons.length);
+ assert.ok(lessons.every(x=>x.choices[x.answer]&&x.why&&x.trap&&x.question.includes("______")));
 });

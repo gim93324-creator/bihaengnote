@@ -1,4 +1,4 @@
-const common={"x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), geolocation=()","content-security-policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'"};
+const common={"x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), geolocation=()","content-security-policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"};
 function reply(body, type="application/json", status=200, cache="no-store"){return new Response(type==="application/json"?JSON.stringify(body):body,{status,headers:{...common,"content-type":type+"; charset=utf-8","cache-control":cache}});}
 function content(env){
  const active={...seed,credentials:careerMaterials,jejuFeed,questions:[...newQuestions,...seed.questions]};

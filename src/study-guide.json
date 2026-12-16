@@ -1,0 +1,618 @@
+[
+  [
+    {
+      "id": "v01",
+      "band": "foundation",
+      "topic": "예약",
+      "word": "reserve",
+      "pos": "동사",
+      "meaning": "예약하다",
+      "example": "Please reserve a seat near the window.",
+      "translation": "창가 좌석을 예약해 주세요.",
+      "collocation": "reserve a seat"
+    },
+    {
+      "id": "v02",
+      "band": "foundation",
+      "topic": "예약",
+      "word": "available",
+      "pos": "형용사",
+      "meaning": "이용 가능한, 비어 있는",
+      "example": "A meeting room is available after lunch.",
+      "translation": "점심시간 이후에 이용할 수 있는 회의실이 있습니다.",
+      "collocation": "be available"
+    },
+    {
+      "id": "v03",
+      "band": "foundation",
+      "topic": "예약",
+      "word": "cancel",
+      "pos": "동사",
+      "meaning": "취소하다",
+      "example": "You can cancel your booking online.",
+      "translation": "온라인으로 예약을 취소할 수 있습니다.",
+      "collocation": "cancel a booking"
+    },
+    {
+      "id": "v04",
+      "band": "foundation",
+      "topic": "고객 서비스",
+      "word": "receipt",
+      "pos": "명사",
+      "meaning": "영수증",
+      "example": "Keep your receipt for the exchange.",
+      "translation": "교환을 위해 영수증을 보관하세요.",
+      "collocation": "keep a receipt"
+    },
+    {
+      "id": "v05",
+      "band": "foundation",
+      "topic": "고객 서비스",
+      "word": "assist",
+      "pos": "동사",
+      "meaning": "돕다, 안내하다",
+      "example": "Our staff can assist you at the front desk.",
+      "translation": "안내 데스크에서 직원이 도와드릴 수 있습니다.",
+      "collocation": "assist a customer"
+    },
+    {
+      "id": "v06",
+      "band": "foundation",
+      "topic": "사무실",
+      "word": "schedule",
+      "pos": "명사",
+      "meaning": "일정",
+      "example": "The new schedule is on the office wall.",
+      "translation": "새 일정표는 사무실 벽에 있습니다.",
+      "collocation": "check the schedule"
+    },
+    {
+      "id": "v07",
+      "band": "foundation",
+      "topic": "사무실",
+      "word": "attend",
+      "pos": "동사",
+      "meaning": "참석하다",
+      "example": "I will attend the meeting this afternoon.",
+      "translation": "저는 오늘 오후에 회의에 참석할 예정입니다.",
+      "collocation": "attend a meeting"
+    },
+    {
+      "id": "v08",
+      "band": "foundation",
+      "topic": "사무실",
+      "word": "update",
+      "pos": "동사",
+      "meaning": "업데이트하다",
+      "example": "Please update the contact list today.",
+      "translation": "오늘 연락처 목록을 업데이트해 주세요.",
+      "collocation": "update a list"
+    },
+    {
+      "id": "v09",
+      "band": "foundation",
+      "topic": "채용",
+      "word": "apply",
+      "pos": "동사",
+      "meaning": "지원하다",
+      "example": "Mina plans to apply for the internship.",
+      "translation": "미나는 인턴십에 지원할 계획입니다.",
+      "collocation": "apply for a job"
+    },
+    {
+      "id": "v10",
+      "band": "foundation",
+      "topic": "채용",
+      "word": "training",
+      "pos": "명사",
+      "meaning": "교육, 훈련",
+      "example": "New employees start training on Monday.",
+      "translation": "신입 직원은 월요일에 교육을 시작합니다.",
+      "collocation": "start training"
+    },
+    {
+      "id": "v11",
+      "band": "foundation",
+      "topic": "배송",
+      "word": "deliver",
+      "pos": "동사",
+      "meaning": "배달하다, 배송하다",
+      "example": "We deliver packages on weekdays.",
+      "translation": "저희는 평일에 소포를 배송합니다.",
+      "collocation": "deliver a package"
+    },
+    {
+      "id": "v12",
+      "band": "foundation",
+      "topic": "배송",
+      "word": "delay",
+      "pos": "명사",
+      "meaning": "지연",
+      "example": "Heavy rain caused a delivery delay.",
+      "translation": "폭우로 배송이 지연되었습니다.",
+      "collocation": "a delivery delay"
+    },
+    {
+      "id": "v13",
+      "band": "core",
+      "topic": "예약",
+      "word": "confirm",
+      "pos": "동사",
+      "meaning": "확정하다, 확인하다",
+      "example": "Please confirm your reservation by Friday.",
+      "translation": "금요일까지 예약을 확정해 주세요.",
+      "collocation": "confirm a reservation"
+    },
+    {
+      "id": "v14",
+      "band": "core",
+      "topic": "예약",
+      "word": "accommodate",
+      "pos": "동사",
+      "meaning": "수용하다, 요청을 들어주다",
+      "example": "The hotel can accommodate groups of up to thirty guests.",
+      "translation": "이 호텔은 최대 30명으로 구성된 단체를 수용할 수 있습니다.",
+      "collocation": "accommodate a group"
+    },
+    {
+      "id": "v15",
+      "band": "core",
+      "topic": "고객 서비스",
+      "word": "refund",
+      "pos": "명사",
+      "meaning": "환불, 환불금",
+      "example": "Customers may request a refund within seven days of purchase.",
+      "translation": "고객은 구매 후 7일 이내에 환불을 요청할 수 있습니다.",
+      "collocation": "request a refund"
+    },
+    {
+      "id": "v16",
+      "band": "core",
+      "topic": "고객 서비스",
+      "word": "resolve",
+      "pos": "동사",
+      "meaning": "해결하다",
+      "example": "The support team resolved the billing issue before noon.",
+      "translation": "고객지원팀은 정오 전에 청구 문제를 해결했습니다.",
+      "collocation": "resolve an issue"
+    },
+    {
+      "id": "v17",
+      "band": "core",
+      "topic": "고객 서비스",
+      "word": "inquiry",
+      "pos": "명사",
+      "meaning": "문의",
+      "example": "We received an inquiry about changing a ticket date.",
+      "translation": "승차권 날짜를 바꿀 수 있는지 문의가 들어왔습니다.",
+      "collocation": "respond to an inquiry"
+    },
+    {
+      "id": "v18",
+      "band": "core",
+      "topic": "사무실",
+      "word": "submit",
+      "pos": "동사",
+      "meaning": "제출하다",
+      "example": "Please submit your expense report before the end of the month.",
+      "translation": "이번 달이 끝나기 전에 경비 보고서를 제출해 주세요.",
+      "collocation": "submit a report"
+    },
+    {
+      "id": "v19",
+      "band": "core",
+      "topic": "사무실",
+      "word": "approve",
+      "pos": "동사",
+      "meaning": "승인하다",
+      "example": "The manager must approve the purchase before we place the order.",
+      "translation": "우리가 주문하기 전에 관리자가 구매를 승인해야 합니다.",
+      "collocation": "approve a purchase"
+    },
+    {
+      "id": "v20",
+      "band": "core",
+      "topic": "채용",
+      "word": "eligible",
+      "pos": "형용사",
+      "meaning": "자격을 갖춘",
+      "example": "Current interns are eligible to apply for the position.",
+      "translation": "현재 근무 중인 인턴은 해당 직무에 지원할 자격이 있습니다.",
+      "collocation": "be eligible to apply"
+    },
+    {
+      "id": "v21",
+      "band": "core",
+      "topic": "채용",
+      "word": "requirement",
+      "pos": "명사",
+      "meaning": "요건, 필요 조건",
+      "example": "Check the language requirement before submitting your application.",
+      "translation": "지원서를 제출하기 전에 어학 요건을 확인하세요.",
+      "collocation": "meet a requirement"
+    },
+    {
+      "id": "v22",
+      "band": "core",
+      "topic": "채용",
+      "word": "candidate",
+      "pos": "명사",
+      "meaning": "지원자, 후보자",
+      "example": "Each candidate will receive a link to the online interview.",
+      "translation": "각 지원자는 온라인 면접 링크를 받게 됩니다.",
+      "collocation": "interview a candidate"
+    },
+    {
+      "id": "v23",
+      "band": "core",
+      "topic": "배송",
+      "word": "shipment",
+      "pos": "명사",
+      "meaning": "배송 물품, 발송",
+      "example": "The first shipment arrived a day earlier than expected.",
+      "translation": "첫 배송 물품이 예상보다 하루 일찍 도착했습니다.",
+      "collocation": "track a shipment"
+    },
+    {
+      "id": "v24",
+      "band": "core",
+      "topic": "배송",
+      "word": "dispatch",
+      "pos": "동사",
+      "meaning": "발송하다, 파견하다",
+      "example": "The warehouse will dispatch all paid orders this evening.",
+      "translation": "창고는 오늘 저녁 결제가 완료된 모든 주문을 발송할 예정입니다.",
+      "collocation": "dispatch an order"
+    },
+    {
+      "id": "v25",
+      "band": "stretch",
+      "topic": "예약",
+      "word": "tentative",
+      "pos": "형용사",
+      "meaning": "잠정적인, 아직 확정되지 않은",
+      "example": "The venue sent a tentative confirmation while it checked room availability.",
+      "translation": "행사장에서는 이용 가능한 공간이 있는지 확인하는 동안 잠정 확인서를 보냈습니다.",
+      "collocation": "a tentative confirmation"
+    },
+    {
+      "id": "v26",
+      "band": "stretch",
+      "topic": "예약",
+      "word": "waive",
+      "pos": "동사",
+      "meaning": "(요금·요건 등을) 면제하다",
+      "example": "The hotel agreed to waive the fee after the conference was moved online.",
+      "translation": "호텔은 회의가 온라인으로 전환된 뒤 해당 요금을 면제하기로 했습니다.",
+      "collocation": "waive a fee"
+    },
+    {
+      "id": "v27",
+      "band": "stretch",
+      "topic": "고객 서비스",
+      "word": "reimbursement",
+      "pos": "명사",
+      "meaning": "쓴 비용을 돌려받는 것, 비용 정산",
+      "example": "To request reimbursement for the replacement ticket, include a copy of both receipts.",
+      "translation": "대체 항공권 비용을 돌려받으려면 두 영수증의 사본을 모두 첨부하세요.",
+      "collocation": "request reimbursement"
+    },
+    {
+      "id": "v28",
+      "band": "stretch",
+      "topic": "고객 서비스",
+      "word": "escalate",
+      "pos": "동사",
+      "meaning": "(사안을) 상급자에게 넘기다",
+      "example": "If the agent cannot approve an exception, the case will be escalated to a supervisor.",
+      "translation": "상담원이 예외 처리를 승인할 수 없다면 해당 사안은 관리자에게 넘어갑니다.",
+      "collocation": "escalate a case"
+    },
+    {
+      "id": "v29",
+      "band": "stretch",
+      "topic": "사무실",
+      "word": "discrepancy",
+      "pos": "명사",
+      "meaning": "불일치, 차이",
+      "example": "We found a discrepancy between the invoice and the approved purchase order.",
+      "translation": "청구서와 승인된 구매 주문서가 서로 일치하지 않는 부분을 발견했습니다.",
+      "collocation": "identify a discrepancy"
+    },
+    {
+      "id": "v30",
+      "band": "stretch",
+      "topic": "사무실",
+      "word": "streamline",
+      "pos": "동사",
+      "meaning": "간소화하다, 더 효율적으로 만들다",
+      "example": "The new form will streamline the process for reporting travel expenses.",
+      "translation": "새 양식은 출장비 보고 절차를 간소화할 것입니다.",
+      "collocation": "streamline a process"
+    },
+    {
+      "id": "v31",
+      "band": "stretch",
+      "topic": "사무실",
+      "word": "contingency",
+      "pos": "명사",
+      "meaning": "만일의 사태, 비상 상황",
+      "example": "The team prepared a contingency plan in case the conference venue lost power.",
+      "translation": "팀은 행사장이 정전될 때를 대비해 비상 대책을 마련했습니다.",
+      "collocation": "a contingency plan"
+    },
+    {
+      "id": "v32",
+      "band": "stretch",
+      "topic": "채용",
+      "word": "proficiency",
+      "pos": "명사",
+      "meaning": "숙련도, 능숙함",
+      "example": "Applicants must demonstrate proficiency in spoken English during the interview.",
+      "translation": "지원자는 면접에서 영어 말하기 능력을 보여줘야 합니다.",
+      "collocation": "demonstrate proficiency in"
+    },
+    {
+      "id": "v33",
+      "band": "stretch",
+      "topic": "채용",
+      "word": "shortlist",
+      "pos": "동사",
+      "meaning": "후보를 추려 명단에 올리다",
+      "example": "The panel shortlisted six applicants after reviewing their portfolios.",
+      "translation": "심사위원단은 포트폴리오를 검토한 뒤 지원자를 여섯 명으로 추렸습니다.",
+      "collocation": "shortlist an applicant"
+    },
+    {
+      "id": "v34",
+      "band": "stretch",
+      "topic": "채용",
+      "word": "credential",
+      "pos": "명사",
+      "meaning": "자격 증명, 자격을 입증하는 서류",
+      "example": "The recruiter asked to verify the credential listed on her application.",
+      "translation": "채용 담당자는 그녀가 지원서에 기재한 자격 증명을 확인해 달라고 요청했습니다.",
+      "collocation": "verify a credential"
+    },
+    {
+      "id": "v35",
+      "band": "stretch",
+      "topic": "배송",
+      "word": "consignment",
+      "pos": "명사",
+      "meaning": "탁송 화물, 위탁 운송 물품",
+      "example": "One consignment was held at the warehouse until the missing label was replaced.",
+      "translation": "위탁 화물 한 건은 분실된 라벨을 다시 붙일 때까지 창고에 보관되었습니다.",
+      "collocation": "inspect a consignment"
+    },
+    {
+      "id": "v36",
+      "band": "stretch",
+      "topic": "배송",
+      "word": "expedite",
+      "pos": "동사",
+      "meaning": "(처리·배송 등을) 앞당기다",
+      "example": "The supplier offered to expedite delivery of the replacement parts.",
+      "translation": "공급업체는 교체 부품의 배송을 앞당기겠다고 제안했습니다.",
+      "collocation": "expedite delivery"
+    }
+  ],
+  [
+    {
+      "id": "g01",
+      "group": "품사",
+      "title": "형용사 뒤 명사 자리",
+      "rule": "관사와 형용사 뒤에 빈칸이 있고 그 뒤에서 동사가 시작되면, 빈칸에 주어의 핵심이 될 명사가 필요해요.",
+      "example": "The final inspection is scheduled for Friday.",
+      "meaning": "최종 점검은 금요일로 예정되어 있어요.",
+      "trap": "final은 명사를 꾸며요. inspect(점검하다)는 뜻이 비슷해도 명사 자리에 못 와요.",
+      "question": "The annual ______ of the elevators will begin on Monday.",
+      "choices": [
+        "inspect",
+        "inspects",
+        "inspection",
+        "inspected"
+      ],
+      "answer": 2,
+      "why": "The annual inspection이 주어이고 will begin이 동사예요. annual 뒤에는 ‘점검’이라는 명사 inspection이 필요해요."
+    },
+    {
+      "id": "g02",
+      "group": "품사",
+      "title": "명사를 꾸미는 형용사",
+      "rule": "빈칸 바로 뒤에 명사가 있고, 빈칸이 그 명사의 성질을 설명하면 형용사를 골라요.",
+      "example": "The hotel offers convenient access to the airport.",
+      "meaning": "그 호텔은 공항에 편하게 갈 수 있는 위치에 있어요.",
+      "trap": "conveniently는 ‘편리하게’라는 부사예요. access라는 명사를 직접 꾸미지 않아요.",
+      "question": "All guests must show a ______ photo ID at reception.",
+      "choices": [
+        "validly",
+        "validity",
+        "validate",
+        "valid"
+      ],
+      "answer": 3,
+      "why": "photo ID의 성질을 설명하는 ‘유효한’이 필요해요. valid가 형용사예요."
+    },
+    {
+      "id": "g03",
+      "group": "품사",
+      "title": "동사를 꾸미는 부사",
+      "rule": "주어와 동사가 이미 있고, 빈칸이 ‘어떻게?’를 설명하면 부사를 골라요.",
+      "example": "Please read the safety instructions carefully.",
+      "meaning": "안전 지침을 주의 깊게 읽어 주세요.",
+      "trap": "-ly로 끝나는지만 보지 말고 무엇을 꾸미는지 확인해요.",
+      "question": "The assistant checked each invoice ______ before filing it.",
+      "choices": [
+        "careful",
+        "carefully",
+        "care",
+        "carefulness"
+      ],
+      "answer": 1,
+      "why": "‘어떻게 확인했는가’를 나타내므로 checked를 꾸미는 부사 carefully가 맞아요."
+    },
+    {
+      "id": "g04",
+      "group": "동사",
+      "title": "긴 주어의 수일치",
+      "rule": "주어 뒤에 ‘~의, ~에 있는’ 같은 설명이 길게 붙어도, 동사의 단수·복수는 주어의 핵심 명사로 정해요.",
+      "example": "The list of applicants is on the desk.",
+      "meaning": "지원자 명단은 책상 위에 있어요.",
+      "trap": "동사에 가장 가까운 applicants가 아니라 핵심인 list를 봐요.",
+      "question": "The price of the replacement parts ______ listed below.",
+      "choices": [
+        "are",
+        "were",
+        "is",
+        "have been"
+      ],
+      "answer": 2,
+      "why": "주어의 핵심 price는 단수예요. of the replacement parts는 price를 설명하는 말이에요."
+    },
+    {
+      "id": "g05",
+      "group": "동사",
+      "title": "끝난 과거 시점",
+      "rule": "yesterday, last week처럼 이미 끝난 과거 시점에 일어난 일은 보통 단순과거로 써요.",
+      "example": "The courier delivered the samples yesterday.",
+      "meaning": "배송 기사는 어제 견본을 배달했어요.",
+      "trap": "이미 끝났다는 느낌만 보고 현재완료를 고르지 않아요. yesterday처럼 끝난 시점이 있는지 먼저 봐요.",
+      "question": "The manager ______ the revised schedule yesterday afternoon.",
+      "choices": [
+        "approved",
+        "approves",
+        "has approved",
+        "will approve"
+      ],
+      "answer": 0,
+      "why": "yesterday afternoon은 끝난 과거 시점이므로 과거형 approved가 맞아요."
+    },
+    {
+      "id": "g06",
+      "group": "동사",
+      "title": "조동사 뒤 수동태",
+      "rule": "주어가 행동을 직접 하지 않고 그 행동을 받으면 수동태예요. 조동사 뒤에서는 ‘조동사 + be + 과거분사’로 만들어요.",
+      "example": "Applications must be submitted online.",
+      "meaning": "지원서는 온라인으로 제출해야 해요.",
+      "trap": "must 뒤라고 동사 원형만 넣지 않아요. 주어가 행동을 하는지 받는지 먼저 봐요.",
+      "question": "All damaged badges must ______ before the new ones are issued.",
+      "choices": [
+        "replace",
+        "be replacing",
+        "have replacing",
+        "be replaced"
+      ],
+      "answer": 3,
+      "why": "출입증이 무언가를 교체하는 게 아니라 교체되므로 must be replaced가 맞아요."
+    },
+    {
+      "id": "g07",
+      "group": "문장 연결",
+      "title": "because와 because of",
+      "rule": "because 뒤에는 주어와 동사가 있는 덩어리(절)가 오고, because of 뒤에는 명사 덩어리가 와요.",
+      "example": "The delivery was delayed because of heavy traffic.",
+      "meaning": "교통 체증 때문에 배송이 지연됐어요.",
+      "trap": "두 표현의 한국어 뜻이 비슷해도 뒤에 붙는 말의 모양은 달라요.",
+      "question": "The loading area was closed ______ a water leak.",
+      "choices": [
+        "because",
+        "because of",
+        "although",
+        "unless"
+      ],
+      "answer": 1,
+      "why": "a water leak에는 동사가 없어요. 원인을 나타내면서 명사 덩어리를 받는 because of가 맞아요."
+    },
+    {
+      "id": "g08",
+      "group": "문장 연결",
+      "title": "although와 despite",
+      "rule": "‘~에도 불구하고’라는 뜻의 although 뒤에는 주어와 동사가 있는 절이 와요. despite 뒤에는 명사나 -ing 덩어리가 와요.",
+      "example": "Although the office was closed, the help line was open.",
+      "meaning": "사무실은 닫았지만 전화 상담은 운영했어요.",
+      "trap": "뜻이 비슷해도 절 앞에는 despite가 아니라 although를 써요.",
+      "question": "______ the shipment arrived late, the team completed the installation on time.",
+      "choices": [
+        "Despite",
+        "Because of",
+        "Although",
+        "During"
+      ],
+      "answer": 2,
+      "why": "the shipment arrived late는 주어와 동사가 있는 절이에요. 늦게 도착했는데도 설치가 끝났으므로 Although가 맞아요."
+    },
+    {
+      "id": "g09",
+      "group": "문장 연결",
+      "title": "unless는 ‘~하지 않으면’",
+      "rule": "unless는 뒤의 조건이 충족되지 않을 때 앞의 결과가 생긴다는 뜻이에요. if … not으로 바꿔 보면 쉬워요.",
+      "example": "You cannot enter unless you have a visitor pass.",
+      "meaning": "방문증이 없으면 들어갈 수 없어요.",
+      "trap": "unless 자체에 부정 조건이 들어 있어요. 문장을 보지 않고 뒤에 not을 붙이지 않아요.",
+      "question": "Unconfirmed reservations will be canceled ______ guests confirm them by noon.",
+      "choices": [
+        "unless",
+        "because",
+        "after",
+        "so that"
+      ],
+      "answer": 0,
+      "why": "정오까지 예약을 확인하지 않으면 취소된다는 뜻이에요. unless가 맞아요."
+    },
+    {
+      "id": "g10",
+      "group": "비교·수식",
+      "title": "than 앞 비교급",
+      "rule": "두 대상을 비교하는 than 앞에는 비교급을 써요. slow는 slower, reliable은 more reliable이 돼요.",
+      "example": "The revised form is simpler than the original.",
+      "meaning": "개정된 양식은 기존 양식보다 간단해요.",
+      "trap": "more easier처럼 more와 -er를 같은 형용사에 함께 쓰지 않아요.",
+      "question": "The new scanner is ______ than the previous model.",
+      "choices": [
+        "reliable",
+        "most reliable",
+        "as reliable",
+        "more reliable"
+      ],
+      "answer": 3,
+      "why": "than the previous model과 짝을 이루는 비교급은 more reliable이에요."
+    },
+    {
+      "id": "g11",
+      "group": "비교·수식",
+      "title": "as … as 사이에는 원급",
+      "rule": "‘~만큼 …한’은 as + 형용사나 부사의 기본형 + as 형태로 써요.",
+      "example": "The online workshop is as useful as the in-person session.",
+      "meaning": "온라인 워크숍은 대면 수업만큼 유익해요.",
+      "trap": "비교라는 이유로 비교급을 고르지 않아요. as … as 사이에는 기본형이 와요.",
+      "question": "The revised guide is as ______ as the original.",
+      "choices": [
+        "clearly",
+        "clear",
+        "clearer",
+        "clearest"
+      ],
+      "answer": 1,
+      "why": "is 뒤에서 주어의 성질을 설명하는 형용사가 필요하고 as … as 사이에서는 기본형 clear가 맞아요."
+    },
+    {
+      "id": "g12",
+      "group": "비교·수식",
+      "title": "복수 가산명사 앞 fewer",
+      "rule": "하나씩 셀 수 있는 복수 명사의 수가 적으면 fewer, 셀 수 없는 양이 적으면 less를 써요.",
+      "example": "The new system requires fewer signatures.",
+      "meaning": "새 시스템에서는 서명이 더 적게 필요해요.",
+      "trap": "requests는 몇 건인지 세지만 paperwork는 서류 작업의 양으로 표현해요.",
+      "question": "Support received ______ password reset requests this week than last week.",
+      "choices": [
+        "less",
+        "few",
+        "fewer",
+        "least"
+      ],
+      "answer": 2,
+      "why": "requests는 여러 건으로 셀 수 있는 복수 명사이고 than으로 비교하므로 fewer가 맞아요."
+    }
+  ]
+]
