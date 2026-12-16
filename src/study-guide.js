@@ -100,7 +100,7 @@ const studyGuide=(()=>{
  }
  function hub(){
   const exam=planExam();
-  return top("오늘은 뭐부터 공부할까?","이동 중엔 단어와 문법, 집에서는 실전 문제로 이어가요.","TOEIC STUDY ROOM")+
+  return top("오늘은 뭐부터 공부할까?","이동 중엔 단어와 문법, 집에서는 실전 문제로 이어가요.","TOEIC STUDY ROOM")+personalArt.scene("welcome","study-scene-top")+
    '<div class="academy-card-grid"><a class="academy-entry academy-entry-word" href="#vocab"><span class="academy-symbol" aria-hidden="true">Aa</span><span><small>한 장씩</small><b>단어 암기</b><span>직장 영어와 학술 영어 '+count()+'개</span></span><span aria-hidden="true">→</span></a>'+
    '<a class="academy-entry academy-entry-grammar" href="#grammar"><span class="academy-symbol" aria-hidden="true">✎</span><span><small>한 개념씩</small><b>문법 개념강좌</b><span>주어·동사부터 '+order.length+'개 개념</span></span><span aria-hidden="true">→</span></a></div>'+
    '<section class="academy-secondary"><h2>다른 학습 메뉴</h2><div class="academy-secondary-links">'+link("quiz","실전 문제·오답")+link("concepts","파트별 개념")+link("calendar","시험 일정")+link("roadmap","48주 로드맵")+link("studyplan","오늘 학습 계획")+'</div></section>'+
@@ -124,11 +124,15 @@ const studyGuide=(()=>{
    else if(remote?.error){title="단어를 불러오지 못했어요";desc="인터넷 연결을 확인한 뒤 다시 시도해 주세요. 저장한 복습은 계속 할 수 있어요.";action=btn("retry-words","다시 불러오기","academy-primary");}
    else if(remote?.loading){title="단어를 가져오는 중";desc="이번 세트에 필요한 카드만 불러와요.";}
    else {title=keyword||level!=="all"?"조건에 맞는 카드가 없어요":"이 범위의 새 단어를 모두 봤어요";desc="전체 카드에서는 전에 공부한 단어도 다시 볼 수 있어요.";action=btn("mode","전체 카드 보기","academy-primary","all");}
-   return head+'<section class="academy-card academy-empty" aria-live="polite"><h2>'+title+'</h2><p>'+desc+'</p>'+action+'</section>'+options+credits();
+   return head+'<section class="academy-card academy-empty" aria-live="polite">'+personalArt.scene(mode==="review"?"review":mode==="new"&&(p.remaining===0||batchDecisions>=lessonSize)?"success":"","study-scene-empty")+'<h2>'+title+'</h2><p>'+desc+'</p>'+action+'</section>'+options+credits();
   }
   const idx=set.indexOf(w),label=mode==="new"?"이번 세트 · "+batchDecisions+" / "+lessonSize:(idx+1)+" / "+set.length;
+  const cardArt=mode==="review"?personalArt.scene("review","study-scene-review"):personalArt.scene("word","study-scene-board");
+  const short=cardArt&&mode!=="review"&&w.word.length<=13;
+  const wordTitle='<h2 id="academy-word" lang="en" tabindex="-1">'+h(w.word)+'</h2>';
+  const wordDisplay=cardArt?'<div class="study-word-illustrated'+(short?' study-word-on-board':mode==="review"?' study-word-review':'')+'">'+cardArt+wordTitle+'</div>':wordTitle;
   const source=w.via==="wikt"?'<a class="word-card-source" href="https://en.wiktionary.org/wiki/'+encodeURIComponent(w.word)+'#English" target="_blank" rel="noopener noreferrer">뜻 출처 · 위키낱말사전 ↗</a>':'';
-  return head+'<section class="academy-card academy-word" aria-labelledby="academy-word"><div class="academy-card-meta"><span>'+h(w.topic)+' · '+h(levels[w.band])+'</span><span>'+label+'</span></div><h2 id="academy-word" lang="en" tabindex="-1">'+h(w.word)+'</h2>'+
+  return head+'<section class="academy-card academy-word" aria-labelledby="academy-word"><div class="academy-card-meta"><span>'+h(w.topic)+' · '+h(levels[w.band])+'</span><span>'+label+'</span></div>'+wordDisplay+
    (!reveal?'<div class="academy-two-actions">'+btn("reveal",w.example?"뜻과 예문 보기":"뜻 보기","academy-primary")+btn("speak","🔊 발음","academy-secondary-action")+'</div>':
    '<div class="academy-word-answer" id="academy-answer" tabindex="-1"><h3>'+h(w.meaning)+'</h3><p class="academy-pos">'+h(w.pos)+'</p>'+
    (w.collocation?line("함께 쓰는 말",w.collocation,"en"):"")+(w.example?line("예문",w.example,"en"):"")+(w.translation?'<p class="academy-translation">'+h(w.translation)+'</p>':"")+(w.gloss?line("쉬운 영어 뜻",w.gloss,"en"):"")+source+'</div>'+
@@ -147,7 +151,7 @@ const studyGuide=(()=>{
    (picked===null?btn("explain","‹ 설명 다시 보기","academy-quiet"):'<div class="academy-feedback" id="academy-feedback" tabindex="-1"><b>'+(picked===l.answer?"정답이에요":"정답: "+h(l.choices[l.answer]))+'</b><p>'+h(l.why)+'</p></div><div class="academy-two-actions">'+btn("retry","다시 풀기","academy-secondary-action")+btn("grammar-next",idx===order.length-1?"강좌 처음으로":"다음 개념 →","academy-primary")+'</div>');
   return top("문법 개념강좌","영어가 낯설어도 ‘누가?’, ‘무엇을?’부터 따라오면 돼요.","GRAMMAR COURSE")+
     '<div class="academy-study-meter"><progress aria-label="문법 강좌 진행률" max="'+order.length+'" value="'+reviewed.size+'"></progress><span>'+reviewed.size+' / '+order.length+' 완료</span></div>'+outline()+
-    '<section class="academy-card academy-lesson" aria-labelledby="academy-lesson"><div class="academy-card-meta"><span>'+fmt(idx)+' · '+h(l.group)+'</span><span>'+stage+'</span></div><h2 id="academy-lesson" tabindex="-1">'+h(l.title)+'</h2>'+body+'</section><div class="academy-card-paging">'+btn("grammar-prev","‹ 이전 개념","academy-quiet")+btn("grammar-practice","Part 5 실전 문제 →","academy-quiet")+'</div>'+credits();
+    '<section class="academy-card academy-lesson" aria-labelledby="academy-lesson"><div class="academy-card-meta"><span>'+fmt(idx)+' · '+h(l.group)+'</span><span>'+stage+'</span></div>'+(phase==="lesson"?personalArt.scene("grammar","study-scene-grammar"):"")+'<h2 id="academy-lesson" tabindex="-1">'+h(l.title)+'</h2>'+body+'</section><div class="academy-card-paging">'+btn("grammar-prev","‹ 이전 개념","academy-quiet")+btn("grammar-practice","Part 5 실전 문제 →","academy-quiet")+'</div>'+credits();
  }
  function draw(focus,cue=false){
   const filter=root.querySelector(".academy-tools:not(.academy-outline)"), groups=root.querySelector(".academy-outline");

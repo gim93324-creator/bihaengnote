@@ -361,6 +361,7 @@ async function start(){
 // Paint first, even if browser image storage is unavailable or slow.
 start();
 personalArt.init().then(()=>{
+ if(["learn","vocab","grammar"].includes(section)&&root.querySelector("h1")){render();return;}
  personalArt.paint();
  const panel=root.querySelector(".personal-art");
  if(panel)panel.outerHTML=personalArt.panel();
