@@ -210,3 +210,8 @@ body:has(.focus-stage[open]){overflow:hidden}
 .focus-stage-widget,.focus-stage-header{box-sizing:border-box;max-inline-size:100%}
 .focus-youtube,.focus-yt-controls{min-inline-size:0}
 .focus-yt-controls{grid-template-columns:minmax(0,1fr)}
+.focus-yt-editor:not([hidden]){display:grid;gap:6px;min-inline-size:0}
+.focus-yt-controls:has(.focus-yt-player-slot:not([hidden])){block-size:min(270px,42dvh)}
+.focus-yt-player-slot,.focus-yt-player{min-inline-size:0;max-inline-size:100%}
+.focus-yt-player iframe{display:block;inline-size:100%;block-size:200px;border:0;border-radius:9px;background:#161221}
+.focus-yt-heading{justify-content:space-between;margin-bottom:5px}

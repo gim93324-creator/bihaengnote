@@ -100,10 +100,10 @@ test("offline update download has only public quiz questions and exam dates",asy
  assert.ok(p.exams.every(e=>e.length===7&&e.slice(1).every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))));
 });
 
-test("focus favorites do not allow embedding external frames",async()=>{
+test("focus favorites restrict the player to YouTube and do not load it on page entry",async()=>{
  const base="https://test.example", page=await worker.fetch(new Request(base),{});
  const p=page.headers.get("content-security-policy");
- assert.match(p,/frame-src 'none';/);
+ assert.match(p,/frame-src https:\/\/www\.youtube-nocookie\.com;/);
  assert.match(p,/connect-src 'self';/);
  assert.doesNotMatch(await page.text(),/www\.youtube-nocookie\.com/);
 });

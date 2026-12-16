@@ -55,7 +55,9 @@ const focusRest=(()=>{
 // Save only YouTube video IDs and personal labels, in this browser only.
 const focusYouTube=(()=>{
  const key="takeoff-focus-youtube-v1", idPattern=/^[A-Za-z0-9_-]{11}$/;
- let list=[], msg="", drawer=false;
+ let list=[], active="", msg="", drawer=false;
+ const nameFor=id=>list.find(x=>x.id===id)?.title||"YouTube ASMR";
+ const enabled=()=>focusImmersive&&section==="focus"&&focusTimer.end>Date.now();
  try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(Array.isArray(saved))list=saved.filter(x=>x&&idPattern.test(x.id)&&typeof x.title==="string"&&x.title.length<=60).slice(0,24);
@@ -74,39 +76,51 @@ const focusYouTube=(()=>{
    return idPattern.test(id)?id:"";
   }catch{return "";}
  }
- function rememberPanel(){const p=root.querySelector(".focus-youtube");if(p)drawer=p.open;}
- const link=id=>"https://www.youtube.com/watch?v="+encodeURIComponent(id);
+ function rememberPanel(){const p=root.querySelector(".focus-youtube");if(p)drawer=p.open;if(!enabled())active="";}
  function entries(){
-  return list.length?list.map(x=>'<li><span>'+h(x.title)+'</span><div><a class="focus-yt-link" data-yt-link href="'+link(x.id)+'" target="_blank" rel="noopener noreferrer">새 탭</a><button type="button" class="focus-stage-btn" data-yt-remove="'+x.id+'" aria-label="'+h(x.title)+' 삭제">삭제</button></div></li>').join(""):'<li class="focus-yt-empty">저장한 동영상이 없어요.</li>';
+  return list.length?list.map(x=>'<li><span>'+h(x.title)+'</span><div><button type="button" class="focus-stage-btn" data-yt-play="'+x.id+'">재생</button><button type="button" class="focus-stage-btn" data-yt-remove="'+x.id+'" aria-label="'+h(x.title)+' 삭제">삭제</button></div></li>').join(""):'<li class="focus-yt-empty">저장한 동영상이 없어요.</li>';
+ }
+ function player(){
+  if(!idPattern.test(active)||!enabled())return "";
+  return '<div class="focus-yt-player"><div class="focus-yt-heading"><strong>'+h(nameFor(active))+'</strong><button type="button" class="focus-stage-btn" data-yt-stop>재생 닫기</button></div>'+
+   '<iframe title="유튜브 ASMR 재생" src="https://www.youtube-nocookie.com/embed/'+active+'?autoplay=1&amp;playsinline=1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
  }
  function panel(){
   return '<details class="focus-youtube"'+(drawer?' open':'')+'><summary>▷ 유튜브 ASMR 즐겨찾기</summary><div class="focus-yt-controls">'+
-   '<label for="focus-yt-url">유튜브 영상 주소</label><input id="focus-yt-url" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/…" autocomplete="off">'+
+   '<div class="focus-yt-editor"'+(active?' hidden':'')+'><label for="focus-yt-url">유튜브 영상 주소</label><input id="focus-yt-url" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/…" autocomplete="off">'+
    '<label for="focus-yt-title">별명 <small>(선택)</small></label><input id="focus-yt-title" type="text" maxlength="60" placeholder="예: 조용한 카페">'+
-   '<div class="focus-yt-buttons"><button type="button" class="focus-stage-btn" data-yt-save>즐겨찾기 저장</button></div>'+
-   '<p class="focus-yt-status" role="status">'+h(msg||"영상은 공부방을 가리지 않도록 새 탭에서 열려요.")+'</p><ul class="focus-yt-list">'+entries()+'</ul></div></details>';
+   '<div class="focus-yt-buttons"><button type="button" class="focus-stage-btn" data-yt-save>즐겨찾기 저장</button><button type="button" class="focus-stage-btn" data-yt-preview>바로 재생</button></div>'+
+   '<p class="focus-yt-status" role="status">'+h(msg||"재생을 눌렀을 때만 YouTube에 연결돼요.")+'</p><ul class="focus-yt-list">'+entries()+'</ul></div><div class="focus-yt-player-slot"'+(active?'':' hidden')+'>'+player()+'</div></div></details>';
  }
- function refill(){
+ function refill(shouldPlay=false){
   const p=root.querySelector(".focus-youtube");if(!p)return;
   p.querySelector(".focus-yt-list").innerHTML=entries();
-  p.querySelector(".focus-yt-status").textContent=msg||"영상은 공부방을 가리지 않도록 새 탭에서 열려요.";
+  p.querySelector(".focus-yt-status").textContent=msg||"재생을 눌렀을 때만 YouTube에 연결돼요.";
+  if(shouldPlay){
+   const slot=p.querySelector(".focus-yt-player-slot");slot.innerHTML=player();slot.hidden=!active;
+   p.querySelector(".focus-yt-editor").hidden=!!active;
+   p.querySelector(".focus-yt-controls").scrollTop=0;
+  }
  }
  function saveList(next){
   try{localStorage.setItem(key,JSON.stringify(next));list=next;return true;}
   catch{msg="이 브라우저에는 즐겨찾기를 저장할 수 없어요.";return false;}
  }
+ function stop(){
+  if(!active)return;
+  active="";refill(true);
+ }
  root.addEventListener("click",e=>{
-  if(!focusImmersive)return;
-  if(e.target.closest("a[data-yt-link]")){focusSound.mute();return;}
-  const b=e.target.closest("button[data-yt-remove],button[data-yt-save]");
-  if(!b)return;
+  const b=e.target.closest("button[data-yt-play],button[data-yt-stop],button[data-yt-remove],button[data-yt-save],button[data-yt-preview]");
+  if(!b||!focusImmersive)return;
   const d=b.dataset;
+  if(d.ytStop!==undefined){stop();msg="유튜브 재생을 닫았어요.";refill();root.querySelector("[data-yt-preview]")?.focus();return;}
   if(d.ytRemove!==undefined){
-   if(saveList(list.filter(x=>x.id!==d.ytRemove))){msg="즐겨찾기를 삭제했어요.";}
+   if(saveList(list.filter(x=>x.id!==d.ytRemove))){msg="즐겨찾기를 삭제했어요.";if(active===d.ytRemove)stop();}
    refill();root.querySelector("[data-yt-save]")?.focus();return;
   }
   const input=root.querySelector("#focus-yt-url"), name=root.querySelector("#focus-yt-title");
-  const id=idFrom(input.value);
+  const id=d.ytPlay??idFrom(input.value);
   if(!idPattern.test(id)){msg="유튜브 동영상 링크를 확인해 주세요.";refill();return;}
   if(d.ytSave!==undefined){
    const prior=list.find(x=>x.id===id);
@@ -115,6 +129,11 @@ const focusYouTube=(()=>{
    if(saveList([{id,title},...list.filter(x=>x.id!==id)])){msg=prior?"기존 즐겨찾기를 업데이트했어요.":"이 브라우저에 즐겨찾기를 저장했어요.";input.value="";name.value="";}
    refill();return;
   }
+  if(!enabled()){msg="집중을 시작하거나 재개한 뒤 재생해 주세요.";refill();return;}
+  focusSound.mute();active=id;msg="동영상에서 소리가 나지 않으면 재생 버튼을 한 번 눌러 주세요.";
+  refill(true);root.querySelector("[data-yt-stop]")?.focus({preventScroll:true});
  });
- return {panel,rememberPanel};
+ root.addEventListener("toggle",e=>{if(e.target.matches?.(".focus-youtube")&&!e.target.open)stop();},true);
+ return {panel,rememberPanel,stop};
 })();
+
