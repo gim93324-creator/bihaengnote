@@ -3,6 +3,7 @@ const root=document.getElementById("app"),live=document.getElementById("live");
 const DAY=86400000, LS="takeoff-anon-v1";
 const paths=["home","learn","quiz","concepts","calendar","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"];
 let D,me={signedIn:false,sync:false}, S={}, dirty=false, saveTimer, syncing=Promise.resolve(), syncNote="", section="home";
+let focusImmersive=false;
 let focusTimer={total:25*60,remaining:25*60,end:0,interval:0};
 const bandNames={auto:"내 수준에 맞춤",all:"모든 난이도",foundation:"기초",core:"실전",stretch:"고난도"};
 let credentialFilter="전체",targetFilter=false;
@@ -42,7 +43,7 @@ function loadFocus(){
 }
 function focusSave(){S.focusState={total:focusTimer.total,remaining:focusTimer.remaining,end:focusTimer.end};save();}
 function activateFocusTicker(){
- clearInterval(focusTimer.interval);focusTimer.interval=setInterval(()=>{const remaining=Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000));const node=Q("#focus-count");if(node)node.textContent=focusText(remaining);if(!remaining){clearInterval(focusTimer.interval);focusTimer.end=0;focusTimer.remaining=0;vEarn(Math.max(1,Math.round(focusTimer.total/300)));focusSave();if(section==="focus")render();announce("집중 시간이 끝났어요.");}},250);
+ clearInterval(focusTimer.interval);focusTimer.interval=setInterval(()=>{const remaining=Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000));document.querySelectorAll("[data-focus-clock]").forEach(node=>{node.textContent=focusText(remaining);});const meter=Q(".focus-stage-meter");if(meter)meter.value=focusTimer.total-remaining;if(!remaining){clearInterval(focusTimer.interval);focusTimer.end=0;focusTimer.remaining=0;vEarn(Math.max(1,Math.round(focusTimer.total/300)));focusSave();if(section==="focus")render();announce("집중 시간이 끝났어요.");}},250);
 }
 function vEarn(n){if(!world())return;villageState.xp+=n;const z=villageState.village;z.coins+=n;z.coinsEarned+=n;vWrite();}
 function vStats(){
@@ -59,9 +60,28 @@ function home(){
 }
 function villagePage(){return figureGallery();}
 function focusText(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+function focusArtwork(){
+ return world()?world().decorHTML(villageState,"focus-decor world-room-preview"):"";
+}
+function focusStage(sec){
+ const going=!!focusTimer.end, done=!going&&sec===0;
+ return '<dialog class="focus-stage" aria-labelledby="focus-stage-title"><section class="focus-art focus-stage-scene">'+focusArtwork()+
+ '<header class="focus-stage-header"><h2 id="focus-stage-title">☾ 집중 공부방</h2><button type="button" class="focus-stage-btn" data-focus-close>공부방으로 돌아가기</button></header>'+
+ '<div class="focus-stage-widget"><p class="focus-stage-phase">'+(done?"집중 완료":going?"집중하는 시간":"잠시 멈춤")+'</p>'+
+ '<div class="focus-stage-clock" data-focus-clock role="timer" aria-label="남은 집중 시간">'+focusText(sec)+'</div>'+
+ '<progress class="focus-stage-meter" aria-label="집중 진행률" max="'+focusTimer.total+'" value="'+(focusTimer.total-sec)+'"></progress>'+
+ '<div class="focus-stage-actions">'+(done?'<button type="button" class="focus-stage-btn" data-focus-close>마치기</button>':'<button type="button" class="focus-stage-btn" data-focus-toggle>'+ (going?"일시정지":"계속 집중")+'</button>')+
+ '</div></div></section></dialog>';
+}
+function closeFocusStage(){
+ focusImmersive=false;render();Q("[data-focus-open], [data-focus-toggle]")?.focus({preventScroll:true});
+}
 function focusPage(){
  const sec=focusTimer.end?Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000)):focusTimer.remaining;
- return '<section class="focus-head"><p class="eyebrow">☾　YOUR COZY STUDY SPACE</p><h1>오늘도 한 문제만 더.</h1><p class="lead">15분부터 최대 45분까지. 한 번에 부담 없이 집중해요.</p></section><section class="focus-art">'+(world()?world().decorHTML(villageState,'focus-decor world-room-preview'):'')+'<div class="focus-foreground"><p class="eyebrow">STILL STUDY ROOM · SOFT LIGHT</p><h2>조용히 공부하는 시간</h2></div></section><section class="panel focus-panel"><p class="eyebrow">집중 타이머</p><div class="timer stat" id="focus-count">'+focusText(sec)+'</div><div class="row">'+maxFocus.map(n=>'<button class="btn '+(n*60===focusTimer.total?"soft":"light")+'" data-focus-min="'+n+'">'+n+'분</button>').join("")+'</div><div class="row seg"><button class="btn" data-focus-toggle>'+(focusTimer.end?"일시정지":"집중 시작")+'</button><button class="btn light" data-focus-reset>초기화</button></div></section>';
+ return '<section class="focus-head"><p class="eyebrow">☾　YOUR COZY STUDY SPACE</p><h1>오늘도 한 문제만 더.</h1><p class="lead">15분부터 최대 45분까지. 한 번에 부담 없이 집중해요.</p></section><section class="focus-art">'+focusArtwork()+
+ '<div class="focus-foreground"><p class="eyebrow">STILL STUDY ROOM · SOFT LIGHT</p><h2>조용히 공부하는 시간</h2></div></section><section class="panel focus-panel"><p class="eyebrow">집중 타이머</p><div class="timer stat" id="focus-count" data-focus-clock>'+focusText(sec)+'</div><div class="row">'+maxFocus.map(n=>'<button class="btn '+(n*60===focusTimer.total?"soft":"light")+'" data-focus-min="'+n+'" aria-pressed="'+(n*60===focusTimer.total)+'">'+n+'분</button>').join("")+'</div><div class="row seg">'+
+ (focusTimer.end?'<button class="btn" data-focus-open>집중 화면 열기</button>':'<button class="btn" data-focus-toggle>'+(sec>0&&sec<focusTimer.total?"계속 집중":"집중 시작")+'</button>')+
+ '<button class="btn light" data-focus-reset>초기화</button></div></section>'+(focusImmersive?focusStage(sec):"");
 }
 function plan(remaining){
  if(remaining===null)return ["시험일을 고르기","일정을 골라야 시험일까지의 계획을 만들 수 있어요."];
@@ -211,9 +231,19 @@ function render(move=false){
  const v=location.hash.slice(1);
  if(v==="main")return;
  section=paths.includes(v)?v:"home";
+ if(section!=="focus")focusImmersive=false;
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
- if(move){window.scrollTo(0,0);Q("#main").focus({preventScroll:true})}
+ if(focusImmersive){
+  const dialog=Q(".focus-stage");
+  if(dialog){
+   dialog.addEventListener("cancel",e=>{e.preventDefault();closeFocusStage();});
+   if(dialog.showModal)dialog.showModal();
+   else dialog.setAttribute("open","");
+   dialog.querySelector("[data-focus-toggle], [data-focus-close]")?.focus({preventScroll:true});
+  }
+ }
+ if(move&&!focusImmersive){window.scrollTo(0,0);Q("#main").focus({preventScroll:true})}
 }
 function speak(t){if(!("speechSynthesis" in window)){announce("이 기기는 음성 재생을 지원하지 않아요. 스크립트를 확인하세요.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}
 function save(){
@@ -251,11 +281,13 @@ root.addEventListener("click",async(e)=>{
  }
  if(d.exam!==undefined){S.exam=d.exam;save();render();announce("목표 시험을 바꿨어요.");}
  if(d.job!==undefined){S.job=d.job;save();render();}
- if(d.focusMin!==undefined||d.focusReset!==undefined){if(d.focusMin!==undefined&&!maxFocus.includes(+d.focusMin))return;clearInterval(focusTimer.interval);if(d.focusMin!==undefined)focusTimer.total=Number(d.focusMin)*60;focusTimer.end=0;focusTimer.remaining=focusTimer.total;focusSave();render();}
+ if(d.focusClose!==undefined){closeFocusStage();return;}
+ if(d.focusOpen!==undefined){focusImmersive=true;render();return;}
+ if(d.focusMin!==undefined||d.focusReset!==undefined){if(d.focusMin!==undefined&&!maxFocus.includes(+d.focusMin))return;clearInterval(focusTimer.interval);if(d.focusMin!==undefined)focusTimer.total=Number(d.focusMin)*60;focusImmersive=false;focusTimer.end=0;focusTimer.remaining=focusTimer.total;focusSave();render();}
  if(d.focusToggle!==undefined){
   clearInterval(focusTimer.interval);
   if(focusTimer.end){focusTimer.remaining=Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000));focusTimer.end=0;focusSave();render();}
-  else {if(!focusTimer.remaining)focusTimer.remaining=focusTimer.total;focusTimer.end=Date.now()+focusTimer.remaining*1000;focusSave();render();activateFocusTicker();}
+  else {if(!focusTimer.remaining)focusTimer.remaining=focusTimer.total;focusTimer.end=Date.now()+focusTimer.remaining*1000;focusImmersive=true;focusSave();render();activateFocusTicker();}
  }
  if(d.timer!==undefined){
   clearInterval(interview.timer);interview.end=Date.now()+60000;const tick=()=>{const remaining=Math.max(0,Math.ceil((interview.end-Date.now())/1000));const node=Q("#interview-count");if(node)node.textContent=remaining+"초";if(!remaining){clearInterval(interview.timer);announce("60초가 끝났어요.");}};tick();interview.timer=setInterval(tick,250);

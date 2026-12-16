@@ -43,7 +43,7 @@ test("Render-compatible HTTP entry point boots; no self-asserted identity accept
 });
 test("all browser views render and key client behaviors are functional",async()=>{
  const store=new Map(),handlers={};const a={setAttribute(){},focus(){},removeAttribute(){}};
- const root={...a,querySelector:()=>null,addEventListener:(k,fn)=>{const prev=handlers[k];handlers[k]=async e=>{await prev?.(e);await fn(e);};}},live={};
+ const root={...a,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(k,fn)=>{const prev=handlers[k];handlers[k]=async e=>{await prev?.(e);await fn(e);};}},live={};
  const el={...a,scrollIntoView(){}};
  const document={...a,documentElement:{dataset:{}},getElementById:(k)=>k==="app"?root:live,querySelector:()=>el,querySelectorAll:()=>[]};
  const location={hash:"#home"};const now=Date.parse("2026-12-11T06:00:00Z"); class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}

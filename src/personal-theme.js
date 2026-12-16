@@ -55,8 +55,7 @@ const personalArt=(()=>{
  }
  function paint(){
   const state=themes[theme()],{saved}=state;
-  const focus=root.querySelector(".focus-art");
-  if(focus){
+  for(const focus of root.querySelectorAll(".focus-art")){
    focus.querySelector(".personal-focus-art")?.remove();
    const custom=saved.active!==false&&!!saved.focus;
    focus.classList.toggle("has-personal-focus",custom);
