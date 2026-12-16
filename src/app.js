@@ -193,7 +193,7 @@ function credentialPage(){
 function settingsPage(){
  const b=chosenDifficulty();
  return header("내 공간","학습 설정","평소 점수대와 연습 난이도를 정하고, 진행 기록이 어디에 저장되는지 확인해요.")+
- '<section class="panel"><h2>화면 테마</h2><p class="small">어느 테마에서도 문제·준비도·보상은 그대로예요.</p>'+themeButtons()+'</section><div class="cols"><section class="panel"><h2>토익 난이도</h2><label class="field seg">최근 TOEIC L&R 점수 (선택)<input id="practiceScore" type="number" min="10" max="990" step="5" inputmode="numeric" placeholder="처음이라면 비워두기" value="'+h(S.practiceScore)+'"></label><label class="field seg">기본 문제 난이도'+formSelect("difficulty",Object.entries(bandNames),S.difficulty)+'</label><label class="field seg">기본 풀이 방식'+formSelect("practiceMode",[["learn","학습 모드 · 스크립트와 즉시 해설"],["test","실전 모드 · 스크립트 숨김, 직접 채점"]],S.practiceMode)+'</label><p class="callout">현재 선택: <b>'+h(bandNames[b])+'</b></p><ul class="small"><li>450점 미만 또는 미입력: 기초</li><li>450~699점: 실전</li><li>700점 이상: 고난도</li></ul><p class="small">운영용 연습 분류예요. 모의 점수나 합격을 예측하지 않으며 언제든 바꿀 수 있어요.</p></section><section class="panel"><h2>진행 기록 저장</h2><p>'+ (me.signedIn&&me.sync?"계정에 저장 중이에요.":"이 브라우저에 진행을 보관해요. 설정과 문제, 오답, 수집, 취업 준비 체크도 함께 저장돼요.")+'</p><p class="small">기기 간 동기화는 배포 후 Google 로그인과 PostgreSQL 연결이 필요해요. 현재 HTML 체험판은 계정 로그인이나 다른 기기 공유를 제공하지 않아요.</p><div class="row seg">'+btn("내 기록","#profile","light")+btn("설정대로 문제 풀기","#quiz")+'</div></section></div>';
+ '<section class="panel"><h2>화면 테마</h2><p class="small">어느 테마에서도 문제·준비도·보상은 그대로예요.</p>'+themeButtons()+'</section>'+personalArt.panel()+'<div class="cols"><section class="panel"><h2>토익 난이도</h2><label class="field seg">최근 TOEIC L&R 점수 (선택)<input id="practiceScore" type="number" min="10" max="990" step="5" inputmode="numeric" placeholder="처음이라면 비워두기" value="'+h(S.practiceScore)+'"></label><label class="field seg">기본 문제 난이도'+formSelect("difficulty",Object.entries(bandNames),S.difficulty)+'</label><label class="field seg">기본 풀이 방식'+formSelect("practiceMode",[["learn","학습 모드 · 스크립트와 즉시 해설"],["test","실전 모드 · 스크립트 숨김, 직접 채점"]],S.practiceMode)+'</label><p class="callout">현재 선택: <b>'+h(bandNames[b])+'</b></p><ul class="small"><li>450점 미만 또는 미입력: 기초</li><li>450~699점: 실전</li><li>700점 이상: 고난도</li></ul><p class="small">운영용 연습 분류예요. 모의 점수나 합격을 예측하지 않으며 언제든 바꿀 수 있어요.</p></section><section class="panel"><h2>진행 기록 저장</h2><p>'+ (me.signedIn&&me.sync?"계정에 저장 중이에요.":"이 브라우저에 진행을 보관해요. 설정과 문제, 오답, 수집, 취업 준비 체크도 함께 저장돼요.")+'</p><p class="small">기기 간 동기화는 배포 후 Google 로그인과 PostgreSQL 연결이 필요해요. 현재 HTML 체험판은 계정 로그인이나 다른 기기 공유를 제공하지 않아요.</p><div class="row seg">'+btn("내 기록","#profile","light")+btn("설정대로 문제 풀기","#quiz")+'</div></section></div>';
 }
 let voiceVersion=0;
 function speakQuestion(q){
@@ -212,7 +212,7 @@ function render(move=false){
  if(v==="main")return;
  section=paths.includes(v)?v:"home";
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- root.className=section==="home"?"":"page";root.innerHTML=pages[section]();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
+ root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
  if(move){window.scrollTo(0,0);Q("#main").focus({preventScroll:true})}
 }
 function speak(t){if(!("speechSynthesis" in window)){announce("이 기기는 음성 재생을 지원하지 않아요. 스크립트를 확인하세요.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}
@@ -278,6 +278,7 @@ root.addEventListener("change",e=>{
  const fields={test:"test",toeic:"toeic",level:"level",taken:"taken",published:"published",fitDate:"fitDate",fitGrade:"fitGrade",deadline:"targetDate"};
  if(fields[t.id]){S[fields[t.id]]=t.value;save();render();}
 });
+/* PERSONAL_ART_MODULE */
 async function start(){
  try{
   const [data,identity]=await Promise.all([fetch("/api/content").then(x=>{if(!x.ok)throw Error();return x.json()}),fetch("/api/me").then(x=>x.json()).catch(()=>({}))]);D=data;me=identity;
@@ -287,4 +288,10 @@ async function start(){
   vRead();loadFocus();render();window.addEventListener("hashchange",()=>{if("speechSynthesis" in window){voiceVersion++;speechSynthesis.cancel();}render(true);});
  }catch{root.innerHTML='<section class="panel seg"><h1>잠시 후 다시 시도해 주세요</h1><p>학습 데이터를 불러오지 못했어요.</p><a class="btn seg" href="/">다시 불러오기</a></section>';}
 }
+// Paint first, even if browser image storage is unavailable or slow.
 start();
+personalArt.init().then(()=>{
+ personalArt.paint();
+ const panel=root.querySelector(".personal-art");
+ if(panel)panel.outerHTML=personalArt.panel();
+});

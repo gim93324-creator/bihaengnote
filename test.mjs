@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import vm from "node:vm";
-import {readFileSync} from "node:fs";
 import {seed} from "./src/data.mjs";
 import {careerMaterials,newQuestions} from "./src/materials.mjs";
 import worker from "./worker/index.js";
@@ -44,16 +43,16 @@ test("Render-compatible HTTP entry point boots; no self-asserted identity accept
 });
 test("all browser views render and key client behaviors are functional",async()=>{
  const store=new Map(),handlers={};const a={setAttribute(){},focus(){},removeAttribute(){}};
- const root={...a,addEventListener:(k,fn)=>handlers[k]=fn},live={};
+ const root={...a,querySelector:()=>null,addEventListener:(k,fn)=>{const prev=handlers[k];handlers[k]=async e=>{await prev?.(e);await fn(e);};}},live={};
  const el={...a,scrollIntoView(){}};
  const document={...a,documentElement:{dataset:{}},getElementById:(k)=>k==="app"?root:live,querySelector:()=>el,querySelectorAll:()=>[]};
  const location={hash:"#home"};const now=Date.parse("2026-12-11T06:00:00Z"); class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const ctx=vm.createContext({document,location,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},fetch:async p=>({ok:true,json:async()=>p==="/api/content"?{...seed,credentials:careerMaterials,questions:[...seed.questions,...newQuestions]}:{}}),setTimeout,clearTimeout,setInterval,clearInterval,Date:Fixed});
- vm.runInContext(["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(f=>readFileSync("src/"+f,"utf8")).join("\n"),ctx);
+ vm.runInContext(await (await worker.fetch(new Request("https://test.example/assets/app.js"),{})).text(),ctx);
  await new Promise(r=>setImmediate(r));
  assert.match(root.innerHTML,/토익 학습 시작/);
  for(const route of ["learn","quiz","calendar","concepts","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"]){
-  location.hash="#"+route;vm.runInContext("render()",ctx);assert.match(root.innerHTML,/<h1>/,route);}
+  location.hash="#"+route;vm.runInContext("render()",ctx);assert.match(root.innerHTML,/<h1>/,route);if(route==="settings")assert.match(root.innerHTML,/내 테마 가져오기/);}
  location.hash="#quiz";vm.runInContext("render()",ctx);
  assert.match(root.innerHTML,/ETS 공식 예제 자료/);
  await handlers.click({target:{closest:()=>({dataset:{answer:"0"}})}});
