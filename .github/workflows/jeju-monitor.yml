@@ -1,0 +1,38 @@
+name: Jeju Air public source check
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jeju-air-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: vars.JEJU_MONITOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check public sources
+        id: refresh
+        continue-on-error: true
+        env:
+          JEJU_SEARCH_KEY: ${{ secrets.JEJU_SEARCH_KEY }}
+          JEJU_SEARCH_LICENSE: ${{ vars.JEJU_SEARCH_LICENSE }}
+        run: node scripts/jeju-monitor.mjs
+      - name: Save changed link index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/jeju-feed.json
+          git diff --cached --quiet || (git commit -m 'Refresh Jeju Air source check' && git push)
+      - name: Flag failed official-source check
+        if: steps.refresh.outcome == 'failure'
+        run: exit 1

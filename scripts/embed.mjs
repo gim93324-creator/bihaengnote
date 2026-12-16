@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import {careerMaterials,newQuestions} from "../src/materials.mjs";
+const r=f=>fs.readFileSync("src/"+f,"utf8");
+const html=r("index.html");
+const app=["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(r).join("\n");
+const css=r("world.css").replaceAll(/url\(['"]?assets\/rainy-(?:focus-scene|study-hero)\.webp['"]?\)/g,'url("/assets/cozy-cover.svg")')+"\n"+r("style.css");
+const vals=[html,app,css,r("favicon.svg"),r("cozy-cover.svg"),r("palace.svg")];
+const feed=JSON.parse(r("jeju-feed.json"));
+fs.mkdirSync("worker",{recursive:true});
+fs.writeFileSync("worker/index.js",[r("data.mjs"),"const [html,app,css,icon,cover,palace]="+JSON.stringify(vals)+";","const [careerMaterials,newQuestions,jejuFeed]="+JSON.stringify([careerMaterials,newQuestions,feed])+";",r("worker.mjs")].join("\n"));

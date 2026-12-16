@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import vm from "node:vm";
+import {readFileSync} from "node:fs";
+import {seed} from "./src/data.mjs";
+import {careerMaterials,newQuestions} from "./src/materials.mjs";
+import worker from "./worker/index.js";
+test("exam dates, choices and source invariants",()=>{
+ assert.equal(seed.exams.filter(x=>x[1].startsWith("2027-")).length,26);
+ assert.equal(new Set(seed.exams.map(e=>e[1].slice(0,7))).size,13);
+ for(const e of seed.exams){assert.equal(e.length,7);assert.ok(e[3]<e[4]&&e[4]<e[5]&&e[5]<=e[6]&&e[6]<e[1]&&e[1]<e[2],e.join(","));}
+ for(const q of seed.questions){assert.ok(q.choices[q.answer]&&q.why);assert.equal(new Set(q.choices).size,q.choices.length);}
+ assert.equal(new Set(seed.questions.map(q=>q.part)).size,7);assert.equal(seed.jobs.length,1);
+ assert.equal(newQuestions.length,45);assert.equal(careerMaterials.length,17);
+ assert.equal(new Set([...seed.questions,...newQuestions].map(q=>q.id)).size,63);
+ for(const q of newQuestions){assert.ok(q.choices[q.answer]&&q.why&&q.band);}
+ assert.equal(newQuestions.filter(q=>q.band==="stretch").length,15);
+ assert.ok(careerMaterials.every(x=>x.source.startsWith("https://")&&x.rate.includes("미공개")));
+});
+test("server-side state is account-specific; missing identities and cross-origin writes fail",async()=>{
+ const backing=new Map();const env={DB:{prepare(sql){return {bind(k,v){return{first:async()=>backing.get(k)?{value:backing.get(k)}:null,run:async()=>{if(sql.startsWith("DELETE"))backing.delete(k);else backing.set(k,v);}}}}}}};
+ const req=(u,method="GET",identity="",json,orig="https://test.example")=>worker.fetch(new Request("https://test.example"+u,{method,headers:{"oai-authenticated-user-id":identity,origin:orig,"x-study-write":"1","content-type":"application/json"},...(json?{body:JSON.stringify(json)}:{})}),env);
+ assert.equal((await req("/api/progress")).status,401);
+ assert.equal((await req("/api/progress","PUT","a",{exam:"586"},"https://other.example")).status,403);
+ assert.equal((await req("/api/progress","PUT","a",{exam:"586",privateData:"discard",theme:"pink",collection:{unlocked:["bunny","other"],skins:["bunny:royal","other:film"],active:"bunny:royal"},practiceScore:725,difficulty:"auto",practiceMode:"test",focusState:{total:2700,remaining:2700,end:0},answers:{pS01:{ok:true,times:1,streak:1,due:100}},villageProgress:{xp:4,village:{coins:20,roomOwned:["flowers","unknown"],roomEquipped:{desk:"flowers"},pet:{bond:5}}}})).status,200);
+ const a=await(await req("/api/progress","GET","a")).json(),b=await(await req("/api/progress","GET","b")).json();
+ assert.equal(a.progress.exam,"586");assert.equal(a.progress.theme,"pink");assert.equal(a.progress.collection.active,"bunny:royal");assert.equal(a.progress.collection.skins.includes("other:film"),false);assert.equal(a.progress.villageProgress.village.pet,undefined);assert.equal(a.progress.privateData,undefined);assert.equal(a.progress.practiceScore,725);assert.equal(a.progress.answers.pS01.ok,true);assert.equal(a.progress.focusState.total,2700);assert.equal(a.progress.villageProgress.village.roomEquipped.desk,"flowers");assert.equal(a.progress.villageProgress.village.roomOwned.includes("unknown"),false);assert.equal(b.progress,null);
+ assert.equal((await req("/api/progress","DELETE","a")).status,200);
+ assert.equal((await(await req("/api/progress","GET","a")).json()).progress,null);
+});
+test("Render-compatible HTTP entry point boots; no self-asserted identity accepted",async()=>{
+ const port=21417;
+ const child=spawn(process.execPath,["server.mjs"],{env:{...process.env,PORT:String(port),PUBLIC_ORIGIN:"",DATABASE_URL:""},stdio:["ignore","pipe","pipe"]});
+ try{
+  await new Promise((resolve,reject)=>{child.once("exit",c=>reject(Error("Exited: "+c)));child.stdout.once("data",resolve);});
+  const address="http://127.0.0.1:"+port;
+  assert.match(await(await fetch(address)).text(),/테이크오프/);
+  assert.equal((await(await fetch(address+"/api/content")).json()).questions.length,63);
+  const spoof=await fetch(address+"/api/progress",{headers:{"oai-authenticated-user-id":"non-real"}});
+  assert.equal(spoof.status,401);
+  assert.equal((await(await fetch(address+"/api/me")).json()).login,false);
+ }finally{child.kill();}
+});
+test("all browser views render and key client behaviors are functional",async()=>{
+ const store=new Map(),handlers={};const a={setAttribute(){},focus(){},removeAttribute(){}};
+ const root={...a,addEventListener:(k,fn)=>handlers[k]=fn},live={};
+ const el={...a,scrollIntoView(){}};
+ const document={...a,documentElement:{dataset:{}},getElementById:(k)=>k==="app"?root:live,querySelector:()=>el,querySelectorAll:()=>[]};
+ const location={hash:"#home"};const now=Date.parse("2026-12-11T06:00:00Z"); class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
+ const ctx=vm.createContext({document,location,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},fetch:async p=>({ok:true,json:async()=>p==="/api/content"?{...seed,credentials:careerMaterials,questions:[...seed.questions,...newQuestions]}:{}}),setTimeout,clearTimeout,setInterval,clearInterval,Date:Fixed});
+ vm.runInContext(["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(f=>readFileSync("src/"+f,"utf8")).join("\n"),ctx);
+ await new Promise(r=>setImmediate(r));
+ assert.match(root.innerHTML,/토익 학습 시작/);
+ for(const route of ["learn","quiz","calendar","concepts","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"]){
+  location.hash="#"+route;vm.runInContext("render()",ctx);assert.match(root.innerHTML,/<h1>/,route);}
+ location.hash="#quiz";vm.runInContext("render()",ctx);
+ assert.match(root.innerHTML,/ETS 공식 예제 자료/);
+ await handlers.click({target:{closest:()=>({dataset:{answer:"0"}})}});
+ assert.match(root.innerHTML,/정답/);assert.match([...store.values()][0],/"b1"/);
+ location.hash="#career";vm.runInContext('S.toeic=650; S.taken="2026-03-01"; S.published="2026-03-12"; S.domestic=true; render()',ctx);assert.match(root.innerHTML,/어학 기준 충족/);
+ location.hash="#calendar";vm.runInContext('S.targetDate="2027-01-28";render()',ctx);assert.match(root.innerHTML,/2027.01.16 시험/);
+});
+
+test("public build excludes the private character theme and exposes original cover",async()=>{
+ const base="https://test.example";
+ const a=await(await worker.fetch(new Request(base),{})).text();
+ assert.ok(a.includes("테이크오프 스터디"));
+ assert.ok(!a.includes("짱구토익"));
+ const j=await(await worker.fetch(new Request(base+"/assets/app.js"),{})).text();
+ assert.ok(j.includes("캐릭터·스킨 수집관"));assert.ok(!j.includes("흰둥이"));
+ const c=await worker.fetch(new Request(base+"/assets/cozy-cover.svg"),{});
+ assert.equal(c.status,200);assert.match(c.headers.get("content-type"),/svg/);
+});
+
+test("hourly feed accepts official title only; outages keep the last known links",async()=>{
+ const {refresh,officialTitle,idsFrom}=await import("./scripts/jeju-monitor.mjs");
+ const u="https://jejuair.recruiter.co.kr/career/jobs/123";
+ const xml='<urlset><url><loc>'+u+'</loc></url></urlset>';
+ assert.deepEqual(idsFrom(xml),["123"]);
+ assert.equal(officialTitle('<title>제주항공 채용 | 일반직</title><meta content="객실승무원">'),"");
+ const obtained=await refresh({official:[]},{key:"",get:async url=>new Response(url.endsWith("sitemap.xml")?xml:'<title>제주항공 채용 | 신입 객실승무원</title>')});
+ assert.equal(obtained.official.length,1);
+ assert.equal(obtained.officialStatus,"ok");
+ assert.equal(obtained.reviewsStatus,"not_configured");
+ const fail=await refresh(obtained,{key:"",get:async()=>new Response("Error",{status:503})});
+ assert.equal(fail.officialStatus,"unavailable");
+ assert.deepEqual(fail.official,obtained.official);
+});
