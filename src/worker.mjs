@@ -101,6 +101,9 @@ const worker={async fetch(request,env){
  if(u.pathname==="/assets/style.css")return reply(css,"text/css",200,"public,max-age=60");
  if(u.pathname==="/assets/palace.svg")return reply(palace,"image/svg+xml",200,"public,max-age=3600");
  if(u.pathname==="/assets/cozy-cover.svg")return reply(cover,"image/svg+xml",200,"public,max-age=3600");
+ if(u.pathname==="/manifest.webmanifest")return reply(manifest,"application/manifest+json",200,"public,max-age=300");
+ const pwaIcon=u.pathname.match(/^\/icons\/v1-(180|192|512)\.png$/);
+ if(pwaIcon){const bytes=Uint8Array.from(atob(pwaIcons[pwaIcon[1]]),c=>c.charCodeAt(0));return new Response(request.method==="HEAD"?null:bytes,{headers:{...common,"content-type":"image/png","cache-control":"public,max-age=31536000,immutable"}});}
  if(u.pathname==="/favicon.svg")return reply(icon,"image/svg+xml",200,"public,max-age=3600");
  return reply({error:"찾을 수 없는 화면입니다."},"application/json",404);
 }};

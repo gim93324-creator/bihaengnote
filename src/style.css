@@ -299,3 +299,12 @@ body:has(.focus-stage[open]){overflow:hidden}
  .academy-title{padding:13px 0 12px}
  .academy-link{padding:6px 9px}
 }
+
+.webapp-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.webapp-card h1{margin:2px 0 6px;font-size:clamp(1.45rem,5vw,2.5rem);letter-spacing:-.045em}
+.webapp-card p{margin:3px 0 8px}
+.webapp-icon{display:block;border-radius:21%;box-shadow:0 5px 19px #0b17294a}
+.webapp-install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.webapp-install-grid p{line-height:1.65}
+.foot a+a{margin-inline-start:10px}
+@media(max-width:550px){.webapp-card{gap:12px}.webapp-icon{width:64px;height:64px}.webapp-install-grid{grid-template-columns:1fr;gap:0}}

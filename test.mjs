@@ -119,3 +119,24 @@ test("study guide has unique original word cards and valid grammar checks",async
  assert.equal(new Set(lessons.map(x=>x.id)).size,lessons.length);
  assert.ok(lessons.every(x=>x.choices[x.answer]&&x.why&&x.trap&&x.question));
 });
+
+test("installable manifest and public icon images are valid and private art is not bundled",async()=>{
+ const base="https://test.example";
+ const get=path=>worker.fetch(new Request(base+path),{});
+ const html=await (await get("/")).text();
+ assert.match(html,/rel="manifest" href="\/manifest.webmanifest"/);
+ assert.match(html,/rel="apple-touch-icon" href="\/icons\/v1-180.png"/);
+ const m=await get("/manifest.webmanifest");
+ assert.match(m.headers.get("content-type"),/^application\/manifest\+json/);
+ const manifest=await m.json();
+ assert.equal(manifest.display,"standalone");assert.equal(manifest.start_url,"/");
+ assert.deepEqual(manifest.icons.map(x=>x.sizes),["192x192","512x512"]);
+ for(const size of [180,192,512]){
+  const res=await get("/icons/v1-"+size+".png");
+  assert.equal(res.headers.get("content-type"),"image/png");
+  const bytes=Buffer.from(await res.arrayBuffer());
+  assert.equal(bytes.subarray(1,4).toString(),"PNG");
+  assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
+ }
+ assert.equal((await get("/icons/shinchan.png")).status,404);
+});

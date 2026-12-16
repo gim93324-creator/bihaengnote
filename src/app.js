@@ -1,7 +1,7 @@
 "use strict";
 const root=document.getElementById("app"),live=document.getElementById("live");
 const DAY=86400000, LS="takeoff-anon-v1";
-const paths=["home","learn","quiz","vocab","grammar","concepts","calendar","roadmap","studyplan","focus","village","career","feed","credentials","interview","settings","profile","about"];
+const paths=["home","learn","quiz","vocab","grammar","concepts","calendar","roadmap","studyplan","focus","village","career","feed","credentials","interview","settings","profile","about","install"];
 let D,me={signedIn:false,sync:false}, S={}, dirty=false, saveTimer, syncing=Promise.resolve(), syncNote="", section="home";
 let focusImmersive=false;
 let focusTimer={total:25*60,remaining:25*60,end:0,interval:0};
@@ -198,6 +198,18 @@ function profile(){
  '<section class="panel"><div class="row between"><div><p class="eyebrow">기록 저장</p><h2>'+h(syncNote||(me.signedIn?"계정에 저장":"이 브라우저에 저장"))+'</h2></div>'+ (me.signedIn?'<a class="btn light" href="/auth/signout" target="_top">로그아웃</a>':me.login?'<a class="btn" href="/auth/login?return_to=%2F%23profile" target="_top">로그인</a>':'<span class="tag warn">계정 로그인 설정 대기</span>')+'</div>'+
  '<p>풀어본 문제 '+learned().length+'개 · 지금 복습할 문제 '+due().length+'개</p><p class="small">문제·복습·난이도·수집·준비 체크를 저장해요. 기기 데이터 삭제나 시크릿 모드에서는 체험 기록이 남지 않을 수 있어요. 이름·건강 정보·지원 서류는 받지 않아요.</p><div class="row seg">'+(me.signedIn&&Object.keys(demoGet()).length?'<button class="btn light" data-import>이 브라우저의 체험 기록 가져오기</button>':'')+'<button class="btn light" data-clear>내 기록 지우기</button></div></section>';
 }
+let appInstallPrompt=null;
+function appIsStandalone(){return !!window.matchMedia?.("(display-mode: standalone)")?.matches||window.navigator?.standalone===true;}
+function installPage(){
+ const installed=appIsStandalone();
+ return '<section class="panel webapp-card"><img class="webapp-icon" src="/icons/v1-180.png" width="84" height="84" alt="열린 책과 민트색 종이비행기 아이콘"><div><p class="eyebrow">BIHAENGNOTE</p><h1>비행노트 웹앱</h1><p>홈 화면에 두고 앱처럼 열 수 있어요.</p>'+
+  (installed?'<p class="tag">웹앱 화면으로 열려 있어요</p>':appInstallPrompt?'<button type="button" class="btn" data-install-webapp>웹앱 설치</button>':'<p class="small">지금 쓰는 기기에서 아래 방법으로 추가하세요.</p>')+'</div></section>'+
+  '<div class="webapp-install-grid"><article class="panel"><h2>아이폰 · 아이패드</h2><p>Safari의 공유 메뉴에서 <b>홈 화면에 추가</b>를 누르고, <b>웹 앱으로 열기</b>가 보이면 켠 뒤 추가하세요.</p><a href="https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer">Apple 설치 안내</a></article>'+
+  '<article class="panel"><h2>Windows · Android</h2><p>Windows Edge는 <b>메뉴(⋯) → 앱 → 이 사이트를 앱으로 설치</b>. Android Chrome은 <b>메뉴(⋮) → 홈 화면에 추가 → 설치</b>를 이용하세요.</p><a href="https://support.microsoft.com/ko-kr/edge/install-manage-or-uninstall-apps-in-microsoft-edge" target="_blank" rel="noopener noreferrer">Microsoft 설치 안내</a></article></div>'+
+  '<section class="panel"><h2>설치 전 알아두기</h2><p>인터넷 연결이 필요해요. 공부 기록과 테마는 다른 기기와 자동으로 동기화되지 않아요. 아이폰·아이패드에서 처음 설치하면 기존 Safari 탭과 기록이 따로 보관될 수 있으니, 기존에 쓰던 탭이나 앱을 먼저 지우지 마세요.</p></section>';
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();appInstallPrompt=e;if(section==="install")render();});
+window.addEventListener("appinstalled",()=>{appInstallPrompt=null;if(section==="install")render();announce("비행노트 웹앱을 추가했어요.");});
 function about(){
  const L=(u,t)=>'<li>'+url(u,t)+'</li>';
  return header("OPERATIONS","출처와 운영 안내","테이크오프 스터디는 독립 웹사이트예요.")+
@@ -216,7 +228,7 @@ function credentialPage(){
 }
 function settingsPage(){
  const b=chosenDifficulty();
- return header("내 공간","학습 설정","평소 점수대와 연습 난이도를 정하고, 진행 기록이 어디에 저장되는지 확인해요.")+
+ return header("내 공간","학습 설정","평소 점수대와 연습 난이도를 정하고, 진행 기록이 어디에 저장되는지 확인해요.",btn("웹앱 설치","#install","light"))+
  '<section class="panel"><h2>화면 테마</h2><p class="small">어느 테마에서도 문제·준비도·보상은 그대로예요.</p>'+themeButtons()+'</section>'+personalArt.panel()+'<div class="cols"><section class="panel"><h2>토익 난이도</h2><label class="field seg">최근 TOEIC L&R 점수 (선택)<input id="practiceScore" type="number" min="10" max="990" step="5" inputmode="numeric" placeholder="처음이라면 비워두기" value="'+h(S.practiceScore)+'"></label><label class="field seg">기본 문제 난이도'+formSelect("difficulty",Object.entries(bandNames),S.difficulty)+'</label><label class="field seg">기본 풀이 방식'+formSelect("practiceMode",[["learn","학습 모드 · 스크립트와 즉시 해설"],["test","실전 모드 · 스크립트 숨김, 직접 채점"]],S.practiceMode)+'</label><p class="callout">현재 선택: <b>'+h(bandNames[b])+'</b></p><ul class="small"><li>450점 미만 또는 미입력: 기초</li><li>450~699점: 실전</li><li>700점 이상: 고난도</li></ul><p class="small">운영용 연습 분류예요. 모의 점수나 합격을 예측하지 않으며 언제든 바꿀 수 있어요.</p></section><section class="panel"><h2>진행 기록 저장</h2><p>'+ (me.signedIn&&me.sync?"계정에 저장 중이에요.":"이 브라우저에 진행을 보관해요. 설정과 문제, 오답, 수집, 취업 준비 체크도 함께 저장돼요.")+'</p><p class="small">기기 간 동기화는 배포 후 Google 로그인과 PostgreSQL 연결이 필요해요. 현재 HTML 체험판은 계정 로그인이나 다른 기기 공유를 제공하지 않아요.</p><div class="row seg">'+btn("내 기록","#profile","light")+btn("설정대로 문제 풀기","#quiz")+'</div></section></div>';
 }
 let voiceVersion=0;
@@ -226,7 +238,7 @@ function speakQuestion(q){
  synth.cancel();const gen=++voiceVersion;const voices=synth.getVoices().filter(x=>/^en/i.test(x.lang));
  const speakOne=(i)=>{if(i>=lines.length||gen!==voiceVersion)return;const u=new SpeechSynthesisUtterance(lines[i].replaceAll("..."," . "));u.lang="en-US";u.rate=S.practiceMode==="test"?1:.89;if(lines.length>1&&voices.length>1)u.voice=voices[i%Math.min(2,voices.length)];u.onend=()=>setTimeout(()=>speakOne(i+1),320);synth.speak(u);};speakOne(0);
 }
-const pages={home,learn,studyplan:studyPlan,quiz:quizPage,vocab:()=>studyGuide.vocab(),grammar:()=>studyGuide.grammar(),concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about};
+const pages={home,learn,studyplan:studyPlan,quiz:quizPage,vocab:()=>studyGuide.vocab(),grammar:()=>studyGuide.grammar(),concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about,install:installPage};
 function themeButtons(){return '<div class="theme-switch" role="group" aria-label="테마 선택"><button class="btn compact light" data-theme="cozy" aria-pressed="'+(S.theme!=="pink")+'">☾ 포근한 밤</button><button class="btn compact light" data-theme="pink" aria-pressed="'+(S.theme==="pink")+'">✦ 핑크공주</button></div>';}
 function switchTheme(v){if(!["cozy","pink"].includes(v))return;S.theme=v;save();render();}
 function render(move=false){
@@ -266,6 +278,14 @@ function save(){
 function setHash(target){if(location.hash==="#"+target)render();else location.hash=target;}
 root.addEventListener("click",async(e)=>{
  const t=e.target.closest("button");if(!t||t.disabled)return;const d=t.dataset;
+ if(d.installWebapp!==undefined){
+  if(appInstallPrompt){
+   const prompt=appInstallPrompt;appInstallPrompt=null;
+   try{await prompt.prompt();await prompt.userChoice;}
+   catch{announce("브라우저 메뉴에서 웹앱 설치를 선택해 주세요.");}
+   if(section==="install")render();
+  }return;
+ }
  if(d.route==="focus"){setHash("focus");return;}
  if(d.theme!==undefined){switchTheme(d.theme);Q('#app [data-theme="'+S.theme+'"]')?.focus();return;}
  if(d.figure!==undefined){if(FIGURES.some(x=>x[0]===d.figure)){selectedFigure=d.figure;collectionNote="";render();Q('[data-figure="'+selectedFigure+'"]')?.focus();}return;}

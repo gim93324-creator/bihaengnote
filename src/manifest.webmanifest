@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "비행노트 · 토익과 승무원 준비",
+  "short_name": "비행노트",
+  "description": "단어, 문법, 실전 문제와 집중 공부방을 한 곳에서.",
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131d32",
+  "theme_color": "#131d32",
+  "icons": [
+    {"src":"/icons/v1-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"/icons/v1-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ],
+  "shortcuts": [
+    {"name":"토익 학습관","url":"/#learn"},
+    {"name":"단어 암기","url":"/#vocab"},
+    {"name":"집중 공부방","url":"/#focus"}
+  ]
+}
