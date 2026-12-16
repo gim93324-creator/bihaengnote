@@ -71,7 +71,7 @@ function focusStage(sec){
  '<div class="focus-stage-clock" data-focus-clock role="timer" aria-label="남은 집중 시간">'+focusText(sec)+'</div>'+
  '<progress class="focus-stage-meter" aria-label="집중 진행률" max="'+focusTimer.total+'" value="'+(focusTimer.total-sec)+'"></progress>'+
  '<div class="focus-stage-actions">'+(done?'<button type="button" class="focus-stage-btn" data-focus-close>마치기</button>':'<button type="button" class="focus-stage-btn" data-focus-toggle>'+ (going?"일시정지":"계속 집중")+'</button>')+
- '</div></div></section></dialog>';
+ '</div>'+focusSound.panel()+'</div></section></dialog>';
 }
 function closeFocusStage(){
  focusImmersive=false;render();Q("[data-focus-open], [data-focus-toggle]")?.focus({preventScroll:true});
@@ -233,6 +233,7 @@ function render(move=false){
  section=paths.includes(v)?v:"home";
  if(section!=="focus")focusImmersive=false;
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ focusSound.rememberPanel();
  root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
  if(focusImmersive){
   const dialog=Q(".focus-stage");
@@ -243,6 +244,7 @@ function render(move=false){
    dialog.querySelector("[data-focus-toggle], [data-focus-close]")?.focus({preventScroll:true});
   }
  }
+ focusSound.sync();
  if(move&&!focusImmersive){window.scrollTo(0,0);Q("#main").focus({preventScroll:true})}
 }
 function speak(t){if(!("speechSynthesis" in window)){announce("이 기기는 음성 재생을 지원하지 않아요. 스크립트를 확인하세요.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}
@@ -311,6 +313,7 @@ root.addEventListener("change",e=>{
  if(fields[t.id]){S[fields[t.id]]=t.value;save();render();}
 });
 /* PERSONAL_ART_MODULE */
+/* FOCUS_SOUND_MODULE */
 async function start(){
  try{
   const [data,identity]=await Promise.all([fetch("/api/content").then(x=>{if(!x.ok)throw Error();return x.json()}),fetch("/api/me").then(x=>x.json()).catch(()=>({}))]);D=data;me=identity;

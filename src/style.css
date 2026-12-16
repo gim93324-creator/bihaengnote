@@ -159,3 +159,16 @@ body:has(.focus-stage[open]){overflow:hidden}
  .focus-stage-clock{font-size:clamp(48px,14vw,66px)}
 }
 @media(max-height:410px) and (orientation:landscape){.focus-stage-clock{font-size:50px}.focus-stage-widget{padding:11px 15px}.focus-stage-phase{font-size:.8rem}}
+
+.focus-stage[open]{overflow:auto}
+.focus-sound{margin-top:13px;border-top:1px solid #fff1d53d;padding-top:3px;max-width:min(300px,100%)}
+.focus-sound summary{display:list-item;min-height:44px;padding:9px 0;cursor:pointer;color:#ffe0be;font-weight:650;font-size:.9rem}
+.focus-sound-controls{display:grid;gap:6px}
+.focus-sound-choices{display:flex;flex-wrap:wrap;gap:6px}
+.focus-sound-choices button{padding-inline:9px}
+.focus-sound-choices button[aria-pressed="true"]{color:#271830;background:#ffe0be;border-color:#ffe0be}
+.focus-sound-volume{display:flex;justify-content:space-between;gap:8px;font-size:.8rem}
+.focus-sound input[type="range"]{width:100%;margin:0;min-height:26px;accent-color:#ffcb9a}
+.focus-sound-toggle{justify-self:start}
+.focus-sound-status{min-height:1.2rem;color:#f7e5e1;font-size:.75rem;margin:0}
+@media(max-width:650px){.focus-sound{max-width:290px}.focus-sound[open]{max-width:calc(100vw - 68px)}}
