@@ -47,7 +47,7 @@ test("all browser views render and key client behaviors are functional",async()=
  const el={...a,scrollIntoView(){}};
  const document={...a,documentElement:{dataset:{}},getElementById:(k)=>k==="app"?root:live,querySelector:()=>el,querySelectorAll:()=>[]};
  const location={hash:"#home"};const now=Date.parse("2026-12-11T06:00:00Z"); class Fixed extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
- const ctx=vm.createContext({document,location,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},fetch:async p=>({ok:true,json:async()=>p==="/api/content"?{...seed,credentials:careerMaterials,questions:[...seed.questions,...newQuestions]}:{}}),setTimeout,clearTimeout,setInterval,clearInterval,Date:Fixed});
+ const ctx=vm.createContext({URLSearchParams,document,location,window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},fetch:async p=>({ok:true,json:async()=>p==="/api/content"?{...seed,credentials:careerMaterials,questions:[...seed.questions,...newQuestions]}:{}}),setTimeout,clearTimeout,setInterval,clearInterval,Date:Fixed});
  vm.runInContext(await (await worker.fetch(new Request("https://test.example/assets/app.js"),{})).text(),ctx);
  await new Promise(r=>setImmediate(r));
  assert.match(root.innerHTML,/토익 학습 시작/);
@@ -139,4 +139,24 @@ test("installable manifest and public icon images are valid and private art is n
   assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
  }
  assert.equal((await get("/icons/shinchan.png")).status,404);
+});
+
+test("900+ public TOEIC headwords paginate, preserve initial cards, and have Korean meanings",async()=>{
+ const base="https://test.example";
+ const get=async path=>await worker.fetch(new Request(base+path),{});
+ const first=await(await get("/api/word-bank?track=toeic")).json();
+ assert.ok(first.total>=900);assert.equal(first.items.length,10);assert.equal(first.items[0].id,"v01");
+ const page=await(await get("/api/word-bank?track=toeic&from=108&limit=500")).json();
+ assert.equal(page.items.length,20);assert.equal(page.next,128);
+ assert.ok(page.items.every(w=>w.id.startsWith("tsl-")&&/[가-힣]/.test(w.meaning)&&w.pos));
+ const toefl=await(await get("/api/word-bank?track=toefl")).json();
+ assert.equal(toefl.total,40);assert.ok(toefl.items.every(w=>w.track==="toefl"));
+ const result=await(await get("/api/word-bank?track=toeic&q=quarterly")).json();
+ assert.ok(result.items.some(w=>w.word==="quarterly"&&w.gloss==="once every three months"));
+ const license=await(await get("/vocabulary-license")).text();
+ assert.match(license,/Browne/);assert.match(license,/CC BY-SA 4.0/);
+ const packed=await(await get("/download/toeic-service-deck.json")).json();
+ assert.equal(new Set(packed.rows.map(w=>w[2])).size,packed.rows.length);
+ assert.ok(packed.rows.every(w=>/[가-힣]/.test(w[4])&&w[3]));
+ const code=await(await get("/assets/app.js")).text();assert.doesNotMatch(code,/tsl-quarterly/);
 });

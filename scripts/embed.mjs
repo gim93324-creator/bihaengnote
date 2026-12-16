@@ -1,10 +1,14 @@
 import fs from "node:fs";
+import {createHash} from "node:crypto";
 import {careerMaterials,newQuestions} from "../src/materials.mjs";
 const r=f=>fs.readFileSync("src/"+f,"utf8");
 const html=r("index.html");
-const app=["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(r).join("\n").replace("/* PERSONAL_ART_MODULE */",()=>r("personal-theme.js")).replace("/* FOCUS_SOUND_MODULE */",()=>r("focus-sound.js")).replace("/* FOCUS_EXTRAS_MODULE */",()=>r("focus-extras.js")).replace("/* STUDY_GUIDE_MODULE */",()=>r("study-guide.js").replace("/* STUDY_GUIDE_DATA */ [[],[]]",()=>JSON.stringify(JSON.parse(r("study-guide.json")))));
+const guideData=JSON.parse(r("study-guide.json"));
+const bankRows=JSON.parse(r("tsl-word-bank.json"));
+const bankCounts={rev:createHash("sha256").update(JSON.stringify([guideData[0],bankRows])).digest("hex").slice(0,16),toeic:guideData[0].filter(w=>(w.track||"toeic")==="toeic").length+bankRows.length,toefl:guideData[0].filter(w=>w.track==="toefl").length};
+const app=["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(r).join("\n").replace("/* PERSONAL_ART_MODULE */",()=>r("personal-theme.js")).replace("/* FOCUS_SOUND_MODULE */",()=>r("focus-sound.js")).replace("/* FOCUS_EXTRAS_MODULE */",()=>r("focus-extras.js")).replace("/* STUDY_GUIDE_MODULE */",()=>r("study-guide.js").replace("/* STUDY_GUIDE_DATA */ [[],[]]",()=>JSON.stringify([...guideData,bankCounts])));
 const css=r("world.css").replaceAll(/url\(['"]?assets\/rainy-(?:focus-scene|study-hero)\.webp['"]?\)/g,'url("/assets/cozy-cover.svg")')+"\n"+r("style.css");
 const vals=[html,app,css,r("favicon.svg"),r("cozy-cover.svg"),r("palace.svg"),r("manifest.webmanifest"),JSON.parse(r("app-icons.json"))];
 const feed=JSON.parse(r("jeju-feed.json"));
 fs.mkdirSync("worker",{recursive:true});
-fs.writeFileSync("worker/index.js",[r("data.mjs"),"const [html,app,css,icon,cover,palace,manifest,pwaIcons]="+JSON.stringify(vals)+";","const [careerMaterials,newQuestions,jejuFeed]="+JSON.stringify([careerMaterials,newQuestions,feed])+";",r("worker.mjs")].join("\n"));
+fs.writeFileSync("worker/index.js",[r("data.mjs"),"const [html,app,css,icon,cover,palace,manifest,pwaIcons]="+JSON.stringify(vals)+";","const [careerMaterials,newQuestions,jejuFeed]="+JSON.stringify([careerMaterials,newQuestions,feed])+";","const [originalWordCards,tslWordRows,wordBankAttribution]="+JSON.stringify([guideData[0],bankRows,r("word-bank-attribution.html")])+";",r("word-bank.mjs"),r("worker.mjs")].join("\n"));

@@ -69,6 +69,12 @@ const worker={async fetch(request,env){
  const u=new URL(request.url);
  const signed=request.headers.get("oai-authenticated-user-id")||"";
  if(u.pathname==="/api/health")return reply({ok:true,storage:!!env.DB});
+ if(u.pathname==="/api/word-bank"&&request.method==="GET")return reply(serveWordBank(u));
+ if(u.pathname==="/vocabulary-license"&&request.method==="GET")return reply(wordBankAttribution,"text/html",200,"public,max-age=300");
+ if(u.pathname==="/download/toeic-service-deck.json"&&request.method==="GET"){
+  const header=["id","tslRank","word","partOfSpeech","koreanMeaning","englishGloss","koreanSource"];
+  return new Response(JSON.stringify({license:"https://creativecommons.org/licenses/by-sa/4.0/",attribution:"Charles Browne and Brent Culligan, TOEIC Service List 1.2; selected Korean translations adapted from English Wiktionary contributors via Kaikki/Wiktextract and koreader-dicts; some Korean meanings written for Bihaengnote.",source:"https://www.newgeneralservicelist.com/toeic-service-list",dictionary:"https://danielgregorini.github.io/koreader-dicts/en/en-ko/",sourceAndChanges:u.origin+"/vocabulary-license",columns:header,rows:tslWordRows}),{headers:{...common,"content-type":"application/json; charset=utf-8","content-disposition":'attachment; filename="bihaengnote-toeic-service-deck.json"',"cache-control":"public,max-age=300"}});
+ }
  if(u.pathname==="/api/content"&&request.method==="GET")return reply(content(env));
  if(u.pathname==="/download/study-update.json"&&(request.method==="GET"||request.method==="HEAD")){
   const {questions,exams}=content(env);

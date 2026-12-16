@@ -335,3 +335,7 @@ body:has(.focus-stage[open]){overflow:hidden}
  .bar .mark-text{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  .bar .top-settings,.bar #account{flex:none}
 }
+.word-goals b{color:var(--ink)}
+.word-batch-label{display:block;margin:8px 0 3px;font-size:.86rem}
+#academy-word-size{min-height:44px;margin-bottom:8px}
+.word-card-source{font-size:.8rem}
