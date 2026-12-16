@@ -111,10 +111,11 @@ test("focus favorites restrict the player to YouTube and do not load it on page 
 test("study guide has unique original word cards and valid grammar checks",async()=>{
  const {readFile}=await import("node:fs/promises");
  const [words,lessons]=JSON.parse(await readFile("src/study-guide.json","utf8"));
- assert.equal(words.length,36);assert.equal(lessons.length,12);
+ assert.equal(words.length,148);assert.equal(lessons.length,42);
  assert.equal(new Set(words.map(x=>x.id)).size,words.length);
- for(const band of ["foundation","core","stretch"])assert.equal(words.filter(x=>x.band===band).length,12);
+ assert.equal(words.filter(x=>x.track==="toefl").length,40);
+ assert.equal(new Set(words.map(x=>x.word.toLowerCase())).size,words.length);
  assert.ok(words.every(x=>x.example&&x.translation&&x.collocation));
  assert.equal(new Set(lessons.map(x=>x.id)).size,lessons.length);
- assert.ok(lessons.every(x=>x.choices[x.answer]&&x.why&&x.trap&&x.question.includes("______")));
+ assert.ok(lessons.every(x=>x.choices[x.answer]&&x.why&&x.trap&&x.question));
 });

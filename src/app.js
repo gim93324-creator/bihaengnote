@@ -1,7 +1,7 @@
 "use strict";
 const root=document.getElementById("app"),live=document.getElementById("live");
 const DAY=86400000, LS="takeoff-anon-v1";
-const paths=["home","learn","quiz","vocab","grammar","concepts","calendar","roadmap","focus","village","career","feed","credentials","interview","settings","profile","about"];
+const paths=["home","learn","quiz","vocab","grammar","concepts","calendar","roadmap","studyplan","focus","village","career","feed","credentials","interview","settings","profile","about"];
 let D,me={signedIn:false,sync:false}, S={}, dirty=false, saveTimer, syncing=Promise.resolve(), syncNote="", section="home";
 let focusImmersive=false;
 let focusTimer={total:25*60,remaining:25*60,end:0,interval:0};
@@ -26,7 +26,8 @@ const learned=()=>D.questions.filter(q=>S.answers[q.id]);
 const due=()=>D.questions.filter(q=>S.answers[q.id]?.due<=Date.now());
 const targets=()=>D.exams.filter(e=>dateTime(e[1],"09:20")>Date.now());
 const planExam=()=>D.exams.find(e=>e[0]===S.exam)||targets()[0];
-const learnTabs=()=>tab("learn","오늘 학습")+tab("quiz","문제·오답")+tab("vocab","단어 암기")+tab("grammar","문법 공부")+tab("concepts","파트별 개념")+tab("calendar","시험 일정")+tab("roadmap","48주 로드맵");
+const academyPaths=["learn","quiz","vocab","grammar","concepts","calendar","roadmap","studyplan"];
+const learnTabs=()=>["quiz","concepts","calendar","roadmap"].map((v,i)=>tab(v,["문제·오답","파트별 개념","시험 일정","48주 로드맵"][i])).join("");
 const careerTabs=()=>tab("career","지원 준비도")+tab("feed","채용 소식")+tab("credentials","자격·프로그램")+tab("interview","면접·4주 준비");
 function accountLink(){const a=Q("#account");a.textContent=me.signedIn?"내 기록":me.login?"로그인":"내 기록";a.setAttribute("href",me.signedIn||!me.login?"#profile":"/auth/login?return_to="+encodeURIComponent("/#"+section));a.target=me.signedIn?"_self":"_top";}
 const scene1='<svg class="scene" viewBox="0 0 300 145" role="img" aria-label="직원이 벽에 종이 시간표를 올려 붙이는 장면"><rect width="300" height="145" rx="15" fill="#eff6ea"/><path d="M15 127h270" stroke="#617c6c" stroke-width="3"/><rect x="150" y="15" width="100" height="83" rx="5" fill="#fff" stroke="#193447" stroke-width="3"/><path d="M170 41h59m-59 13h59m-59 13h35" stroke="#193447" stroke-width="3"/><circle cx="105" cy="53" r="17" fill="#eab28c" stroke="#193447" stroke-width="3"/><path d="M105 73v34m0-27 50-30m-50 56-17 19m17-19 20 19" fill="none" stroke="#193447" stroke-width="6" stroke-linecap="round"/></svg>';
@@ -91,12 +92,15 @@ function plan(remaining){
  if(remaining>=4)return ["시간 재고 실전 연습","시간 제한 소세트 → 오답 3개 다시 풀기 → 다음 날 재점검"];
  return ["짧게 복습하고 시험 준비","새 단원보다 오답과 준비물·고사장 확인을 우선"];
 }
-function learn(){
+function learn(){return studyGuide.hub();}
+function studyPlan(){
  const e=planExam(),days=e?dateAge(e[1]):null,[name,desc]=plan(days);
  const done=learned().length,correct=learned().filter(q=>S.answers[q.id].ok).length;
  return header("영어 트랙","오늘의 토익 학습","0부터 시작해도 오늘의 할 일이 바로 보여요.",learnTabs())+
  '<div class="cols"><section class="panel"><div class="row between"><span class="tag">'+(days!=null&&days>=0?(days===0?"D-DAY":"D−"+days):"목표 시험")+'</span><span class="small">'+(e?dateFmt(e[1])+" · 제"+h(e[0])+"회":"")+'</span></div><h2 class="seg">'+name+'</h2><p>'+desc+'</p><label class="field seg">하루 공부 시간<select id="minutes">'+FOCUS_OPTIONS.map(x=>'<option value="'+x+'" '+(x===S.minutes?"selected":"")+'>'+x+'분</option>').join("")+'</select></label><div class="callout">'+Math.round(S.minutes*.3)+'분 개념 · '+Math.floor(S.minutes*.5)+'분 문제 · '+(S.minutes-Math.round(S.minutes*.3)-Math.floor(S.minutes*.5))+'분 오답</div><div class="row">'+btn("문제 풀기","#quiz")+btn("시험 선택","#calendar","light")+'</div></section><section class="panel"><p class="eyebrow">내 학습 기록</p><div class="stat">'+done+' / '+D.questions.length+' 문항</div><progress max="'+D.questions.length+'" value="'+done+'" aria-label="풀어본 문항 진행률"></progress><p class="small seg">마지막 시도 기준 정답 '+correct+'개 · 복습할 문항 '+due().length+'개. 공식 점수 예측이 아닙니다.</p><button class="btn soft seg" type="button" data-go-review>복습할 문제 풀기</button></section></div><section class="panel study-shortcuts"><div><p class="eyebrow">공부의 보상</p><h3>오늘 공부로 수집관을 채워봐요.</h3></div><div class="row">'+btn("집중 타이머","#focus","light")+btn("캐릭터 수집관","#village","light")+'</div></section>';
 }
+
+
 function listQuiz(){
  if(quiz.mode==="review")return due().filter(q=>!quiz.part||quiz.part===q.part);
  const band=chosenDifficulty();return D.questions.filter(q=>(!quiz.part||quiz.part===q.part)&&(band==="all"||(q.band||"foundation")===band));
@@ -222,7 +226,7 @@ function speakQuestion(q){
  synth.cancel();const gen=++voiceVersion;const voices=synth.getVoices().filter(x=>/^en/i.test(x.lang));
  const speakOne=(i)=>{if(i>=lines.length||gen!==voiceVersion)return;const u=new SpeechSynthesisUtterance(lines[i].replaceAll("..."," . "));u.lang="en-US";u.rate=S.practiceMode==="test"?1:.89;if(lines.length>1&&voices.length>1)u.voice=voices[i%Math.min(2,voices.length)];u.onend=()=>setTimeout(()=>speakOne(i+1),320);synth.speak(u);};speakOne(0);
 }
-const pages={home,learn,quiz:quizPage,vocab:()=>studyGuide.vocab(),grammar:()=>studyGuide.grammar(),concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about};
+const pages={home,learn,studyplan:studyPlan,quiz:quizPage,vocab:()=>studyGuide.vocab(),grammar:()=>studyGuide.grammar(),concepts,calendar,roadmap,focus:focusPage,village:villagePage,career,feed:feedPage,credentials:credentialPage,interview:interviewPage,settings:settingsPage,profile,about};
 function themeButtons(){return '<div class="theme-switch" role="group" aria-label="테마 선택"><button class="btn compact light" data-theme="cozy" aria-pressed="'+(S.theme!=="pink")+'">☾ 포근한 밤</button><button class="btn compact light" data-theme="pink" aria-pressed="'+(S.theme==="pink")+'">✦ 핑크공주</button></div>';}
 function switchTheme(v){if(!["cozy","pink"].includes(v))return;S.theme=v;save();render();}
 function render(move=false){
@@ -234,6 +238,9 @@ function render(move=false){
  if(section!=="focus")focusImmersive=false;
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap","vocab","grammar","quiz"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  focusSound.rememberPanel();focusYouTube.rememberPanel();
+ const academic=academyPaths.includes(section), academy=Q("#academy-nav");
+ if(academy){academy.hidden=!academic;academy.innerHTML=academic?studyGuide.nav():"";}
+ document.body?.classList.toggle("academy-active",academic);
  root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
  if(focusImmersive){
   const dialog=Q(".focus-stage");
