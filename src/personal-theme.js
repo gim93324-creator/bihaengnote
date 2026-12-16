@@ -1,9 +1,16 @@
 // Personal artwork is separate from study/account state. No network transport.
 const personalArt=(()=>{
  const accept="image/png,image/jpeg,image/webp", maxFile=15*1024*1024;
- const labels={background:"배경",character:"캐릭터"};
+ const labels={background:"홈 배경",character:"캐릭터",focus:"공부방 배경"};
  const valid=value=>typeof value==="string"&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(value);
- let db, saved={}, draft={}, busy=false, message="", available=false;
+ let db,busy=false,available=false;
+ const themes={cozy:{saved:{},draft:{},message:""},pink:{saved:{},draft:{},message:""}};
+ const theme=()=>S.theme==="pink"?"pink":"cozy";
+ function restore(value){
+  const out={active:value?.active!==false};
+  for(const key of Object.keys(labels))if(valid(value?.[key]))out[key]=value[key];
+  return out;
+ }
  function open(){
   return new Promise((resolve,reject)=>{
    const req=indexedDB.open("takeoff-personal-art",1);
@@ -16,30 +23,45 @@ const personalArt=(()=>{
   try{
    db=await open();
    db.onversionchange=()=>{db.close();available=false;};
-   const value=await new Promise((resolve,reject)=>{
-    const req=db.transaction("themes").objectStore("themes").get("home");
-    req.onsuccess=()=>resolve(req.result||{});
+   const read=key=>new Promise((resolve,reject)=>{
+    const req=db.transaction("themes").objectStore("themes").get(key);
+    req.onsuccess=()=>resolve(req.result);
     req.onerror=()=>reject(req.error);
    });
-   for(const key of Object.keys(labels))if(valid(value[key]))saved[key]=value[key];
-   saved.active=value.active!==false;
+   const [legacy,cozy,pink]=await Promise.all([read("home"),read("home-cozy"),read("home-pink")]);
+   // Existing photos still appear in both themes until each is customized.
+   themes.cozy.saved=restore(cozy??legacy);
+   themes.pink.saved=restore(pink??legacy);
    available=true;
-  }catch{available=false;message="이 브라우저에서는 사진을 저장할 수 없어요.";}
+  }catch{
+   available=false;
+   for(const state of Object.values(themes))state.message="이 브라우저에서는 사진을 저장할 수 없어요.";
+  }
  }
- const value=key=>key in draft?draft[key]:saved[key];
  const img=(url,cls)=>valid(url)?'<img class="'+cls+'" alt="" src="'+url+'">':"";
  function panel(){
+  const current=theme(),{saved,draft,message}=themes[current];
+  const value=key=>key in draft?draft[key]:saved[key];
+  const label=current==="pink"?"핑크공주":"포근한 밤";
   const cards=Object.entries(labels).map(([key,label])=>'<div class="art-slot"><h3>'+label+'</h3><div class="art-preview art-preview-'+key+'">'+(img(value(key),"art-thumb")||'<span class="small">기본 '+label+'</span>')+'</div>'+
    '<label class="art-file"><span>'+label+' 사진 선택</span><input type="file" accept="'+accept+'" data-art-pick="'+key+'" aria-label="'+label+' 사진 선택"'+(!available||busy?' disabled':'')+'></label>'+
    '<button type="button" class="btn compact light" data-art-remove="'+key+'"'+(!available||busy||!value(key)?' disabled':'')+'>기본 '+label+' 사용</button></div>').join("");
-  const dirty=Object.keys(draft).length>0, active=saved.active!==false, hasArt=!!(saved.background||saved.character);
-  return '<section class="panel personal-art"><h2>내 테마 가져오기</h2><p class="small">홈의 배경과 캐릭터를 따로 꾸며요. 사진은 서버에 보내지 않고 이 브라우저에만 저장해요.</p><div class="art-grid">'+cards+'</div><p class="small">JPG · PNG · WebP, 파일당 최대 15MB. 다른 기기에는 따로 설정해야 해요.</p><div class="row">'+
-   '<button type="button" class="btn" data-art-action="apply"'+(!available||busy||!dirty?' disabled':'')+'>홈에 적용</button>'+
+  const dirty=Object.keys(draft).length>0, active=saved.active!==false, hasArt=!!(saved.background||saved.character||saved.focus);
+  return '<section class="panel personal-art"><h2>내 테마 가져오기</h2><p class="small"> <b>'+label+'에 적용할 사진</b>을 고르세요. 포근한 밤과 핑크공주의 사진은 따로 저장돼요. 사진은 서버에 보내지 않아요.</p><div class="art-grid">'+cards+'</div><label class="art-file art-pack"><span>테마 파일 가져오기 (.json)</span><input type="file" accept=".json,application/json" id="theme-pack"'+(!available||busy?' disabled':'')+'></label><p class="small">JPG · PNG · WebP, 파일당 최대 15MB. 다른 기기에는 따로 설정해야 해요.</p><div class="row">'+
+   '<button type="button" class="btn" data-art-action="apply"'+(!available||busy||!dirty?' disabled':'')+'>테마 적용</button>'+
    (dirty?'<button type="button" class="btn light" data-art-action="cancel"'+(busy?' disabled':'')+'>선택 취소</button>':'')+
    (hasArt?'<button type="button" class="btn light" data-art-action="toggle"'+(!available||busy||dirty?' disabled':'')+'>'+(active?'기본 테마로 보기':'내 테마 다시 켜기')+'</button>':'')+
    '<a class="btn light" href="#home">홈 보기</a></div><p class="small art-status" role="status">'+h(message)+'</p></section>';
  }
  function paint(){
+  const state=themes[theme()],{saved}=state;
+  const focus=root.querySelector(".focus-art");
+  if(focus){
+   focus.querySelector(".personal-focus-art")?.remove();
+   const custom=saved.active!==false&&!!saved.focus;
+   focus.classList.toggle("has-personal-focus",custom);
+   if(custom)focus.insertAdjacentHTML("afterbegin",img(saved.focus,"personal-focus-art"));
+  }
   const hero=root.querySelector(".hero.launch");
   if(!hero)return;
   hero.querySelectorAll(".personal-backdrop,.personal-character").forEach(el=>el.remove());
@@ -90,41 +112,70 @@ const personalArt=(()=>{
   if(!valid(result))throw Error("사진을 처리할 수 없어요.");
   return result;
  }
- async function persist(next){
+ async function persist(current,next){
   await new Promise((resolve,reject)=>{
    const tx=db.transaction("themes","readwrite");
    tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);
-   tx.objectStore("themes").put(next,"home");
+   tx.objectStore("themes").put(next,"home-"+current);
   });
-  saved=next;
+  themes[current].saved=next;
  }
  root.addEventListener("change",async event=>{
   const key=event.target.dataset.artPick, file=event.target.files?.[0];
+  if(event.target.id==="theme-pack"){
+   if(!file||!available||busy)return;
+   busy=true;refresh();
+   try{
+    if(file.size>3000000)throw Error("3MB 이하의 테마 파일을 골라줘요.");
+    const pack=JSON.parse(await file.text());
+    if(pack?.schema!=="bihaengnote-theme-v1"||!Object.hasOwn(themes,pack.theme)||!pack.images||!pack.images.background)throw Error("비행노트 테마 파일이 아니에요.");
+    const selected={};
+    for(const key of Object.keys(labels)){
+     if(!Object.hasOwn(pack.images,key))continue;
+     const value=pack.images[key];
+     if(value===null){selected[key]=null;continue;}
+     if(typeof value!=="string")throw Error("테마 이미지 형식이 달라요.");
+     const parts=value.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+     if(!parts)throw Error("테마 이미지 형식이 달라요.");
+     const bytes=Uint8Array.from(atob(parts[2]),x=>x.charCodeAt(0));
+     selected[key]=await raster(new File([bytes],"theme-image",{type:parts[1]}),key);
+    }
+    const state=themes[pack.theme];
+    state.draft=selected;
+    state.message="미리보기를 확인한 뒤 ‘홈에 적용’을 눌러요.";
+    switchTheme(pack.theme);
+   }catch(error){themes[theme()].message=error instanceof SyntaxError?"올바른 테마 JSON 파일을 골라줘요.":error.message;}
+   finally{busy=false;refresh();}
+   return;
+  }
   if(!Object.hasOwn(labels,key)||!file||!available||busy)return;
-  busy=true;message="사진을 준비하고 있어요.";refresh();
-  try{draft[key]=await raster(file,key);message="미리보기를 확인한 뒤 ‘홈에 적용’을 눌러요.";}
-  catch(error){message=error.message||"사진을 열 수 없어요.";}
+  const state=themes[theme()];
+  busy=true;state.message="사진을 준비하고 있어요.";refresh();
+  try{state.draft[key]=await raster(file,key);state.message="미리보기를 확인한 뒤 ‘홈에 적용’을 눌러요.";}
+  catch(error){state.message=error.message||"사진을 열 수 없어요.";}
   finally{busy=false;refresh();}
  });
  root.addEventListener("click",async event=>{
   const button=event.target.closest("button[data-art-action],button[data-art-remove]");
   if(!button||!available||busy)return;
+  const current=theme(),state=themes[current],{draft,saved}=state;
   const {artRemove:key,artAction:action}=button.dataset;
-  if(Object.hasOwn(labels,key)){draft[key]=null;message="‘홈에 적용’을 누르면 기본 이미지로 돌아가요.";refresh();return;}
-  if(action==="cancel"){draft={};message="선택을 취소했어요.";refresh();return;}
+  if(Object.hasOwn(labels,key)){draft[key]=null;state.message="‘홈에 적용’을 누르면 기본 이미지로 돌아가요.";refresh();return;}
+  if(action==="cancel"){state.draft={};state.message="선택을 취소했어요.";refresh();return;}
   if(action!=="apply"&&action!=="toggle")return;
   busy=true;refresh();
   try{
    if(action==="toggle"){
-    await persist({...saved,active:saved.active===false});
-    message=saved.active?"내 테마를 다시 켰어요.":"기본 테마로 바꿨어요. 내 사진은 그대로 보관돼요.";
+    await persist(current,{...saved,active:saved.active===false});
+    state.message=state.saved.active?"내 테마를 다시 켰어요.":"이 테마의 기본 이미지로 바꿨어요. 내 사진은 그대로 보관돼요.";
    }else{
-    await persist({...saved,...draft,active:true});
-    draft={};message="이 브라우저에 저장했어요.";
+    await persist(current,{...saved,...draft,active:true});
+    state.draft={};state.message="이 브라우저에 저장했어요.";
    }
    paint();
-  }catch{message="사진을 저장하지 못했어요. 기존 테마는 그대로예요.";}
+  }catch{state.message="사진을 저장하지 못했어요. 기존 테마는 그대로예요.";}
   finally{busy=false;refresh();}
  });
  return {init,panel,paint};
 })();
+

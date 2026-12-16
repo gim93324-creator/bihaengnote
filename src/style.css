@@ -127,3 +127,6 @@ body,.layout,#main{min-width:0}
  .launch.hero.has-personal-character .herocopy{width:67%}
  .launch.hero .personal-character{right:4%;bottom:6%;width:32%;height:59%}
 }
+.art-pack input{min-height:44px}
+.focus-art.has-personal-focus .focus-decor{visibility:hidden}
+.focus-art .personal-focus-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-2}

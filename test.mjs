@@ -86,3 +86,16 @@ test("hourly feed accepts official title only; outages keep the last known links
  assert.equal(fail.officialStatus,"unavailable");
  assert.deepEqual(fail.official,obtained.official);
 });
+
+test("offline update download has only public quiz questions and exam dates",async()=>{
+ const request=new Request("https://test.example/download/study-update.json");
+ const res=await worker.fetch(request,{});
+ assert.equal(res.status,200);
+ assert.match(res.headers.get("content-disposition"),/^attachment/);
+ const p=await res.json();
+ assert.deepEqual(Object.keys(p),["schema","questions","exams"]);
+ assert.equal(p.schema,"bihaengnote-update-v1");
+ assert.ok(p.questions.length>=63);
+ assert.equal(new Set(p.questions.map(q=>q.id)).size,p.questions.length);
+ assert.ok(p.exams.every(e=>e.length===7&&e.slice(1).every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))));
+});

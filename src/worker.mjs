@@ -70,6 +70,11 @@ const worker={async fetch(request,env){
  const signed=request.headers.get("oai-authenticated-user-id")||"";
  if(u.pathname==="/api/health")return reply({ok:true,storage:!!env.DB});
  if(u.pathname==="/api/content"&&request.method==="GET")return reply(content(env));
+ if(u.pathname==="/download/study-update.json"&&(request.method==="GET"||request.method==="HEAD")){
+  const {questions,exams}=content(env);
+  const pack={schema:"bihaengnote-update-v1",questions,exams};
+  return new Response(request.method==="HEAD"?null:JSON.stringify(pack),{headers:{...common,"content-type":"application/json; charset=utf-8","content-disposition":'attachment; filename="bihaengnote-study-update.json"',"cache-control":"no-store"}});
+ }
  if(u.pathname==="/api/me"&&request.method==="GET")return reply({signedIn:!!signed,sync:!!env.DB});
  if(u.pathname==="/api/progress"){
   if(!signed)return reply({error:"로그인이 필요합니다."},"application/json",401);
