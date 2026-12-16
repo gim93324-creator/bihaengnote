@@ -14,7 +14,7 @@ const studyGuide=(()=>{
  const validId=x=>typeof x==="string"&&(initialWords.has(x)||/^tsl-[a-z0-9-]{1,40}$/.test(x));
  const savedWords=new Map(), checkDates={}, nextStart={};
  let lessonSize=10,batchDecisions=0, reviewDecisions=new Set(),remote=null;
- const dailyGoal=20,weeklyGoal=100,isoDay=/^\d{4}-\d{2}-\d{2}$/;
+ const dailyGoal=30,weeklyGoal=100,isoDay=/^\d{4}-\d{2}-\d{2}$/;
  let known=new Set(),reviewed=new Set(),schedule={},resume="";
  let track="toeic",mode="new",level="all",keyword="",wordId="",reveal=false,openFilters=false;
  let current="",phase="lesson",picked=null,showOutline=false;
@@ -111,7 +111,7 @@ const studyGuide=(()=>{
   const set=vocabSet(),w=currentWord(),n=[...known].filter(id=>wordTrack(id)===track).length,r=reviewedWords().length;
   const trackName=track==="toeic"?"TOEIC 직장 영어":"TOEFL 학술 영어", total=bankCounts[track], p=period();
   const head='<header class="quick-study-title"><h1>단어 암기</h1><p>'+trackName+' · 전체 '+total.toLocaleString("ko-KR")+'개 · 암기 '+n+'개</p>'+
-   (track==="toeic"?'<p class="word-goals">오늘 <b>'+p.daily+' / 20</b> · 이번 주 <b>'+p.week+' / 100</b></p>':'')+'</header>';
+   (track==="toeic"?'<p class="word-goals">오늘 <b>'+p.daily+' / '+dailyGoal+'</b> · 이번 주 <b>'+p.week+' / '+weeklyGoal+'</b></p>':'')+'</header>';
   const options='<div class="academy-modes" role="group" aria-label="카드 보기">'+tab("mode","new","오늘 새 단어",mode==="new")+tab("mode","review","복습 "+r,mode==="review")+tab("mode","all","전체",mode==="all")+'</div>'+
    '<details class="academy-tools academy-vocab-options"'+(openFilters?' open':'')+'><summary>어휘 종류 · 세트 크기 · 검색</summary><div class="academy-track" role="group" aria-label="어휘 종류">'+tab("track","toeic","TOEIC 직장 영어",track==="toeic")+tab("track","toefl","TOEFL 학술 영어",track==="toefl")+'</div>'+
    '<label class="word-batch-label" for="academy-word-size">한 세트 분량</label><select id="academy-word-size">'+[5,10,20].map(x=>option(x,x+"개씩",lessonSize===x)).join("")+'</select>'+
