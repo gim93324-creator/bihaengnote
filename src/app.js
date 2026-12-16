@@ -8,6 +8,7 @@ let focusTimer={total:25*60,remaining:25*60,end:0,interval:0};
 const bandNames={auto:"내 수준에 맞춤",all:"모든 난이도",foundation:"기초",core:"실전",stretch:"고난도"};
 let credentialFilter="전체",targetFilter=false;
 const maxFocus=FOCUS_OPTIONS;
+let quizOptionsOpen=false;
 let quiz={part:0,mode:"all",id:"",choice:null}, interview={index:0,timer:0,end:0};
 const Q=(s,e=document)=>e.querySelector(s);
 const h=x=>String(x??"").replace(/[&<>"']/g,z=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[z]));
@@ -47,10 +48,10 @@ function activateFocusTicker(){
  clearInterval(focusTimer.interval);focusTimer.interval=setInterval(()=>{const remaining=Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000));document.querySelectorAll("[data-focus-clock]").forEach(node=>{node.textContent=focusText(remaining);});const meter=Q(".focus-stage-meter");if(meter)meter.value=focusTimer.total-remaining;if(!remaining){clearInterval(focusTimer.interval);focusTimer.end=0;focusTimer.remaining=0;vEarn(Math.max(1,Math.round(focusTimer.total/300)));focusSave();if(section==="focus")render();announce("집중 시간이 끝났어요.");}},250);
 }
 function vEarn(n){if(!world())return;villageState.xp+=n;const z=villageState.village;z.coins+=n;z.coinsEarned+=n;vWrite();}
-function vStats(){
+function vStats(showLabels=false){
  if(!world())return '';
  world().ensure(villageState);const a=world().level(villageState.xp),v=villageState.village;
- return '<span title="현재 레벨">Lv.'+a.number+'</span><span title="누적 경험치">✦ '+a.current+' XP</span><span title="별 코인">◉ '+v.coins+'</span>';
+ return '<span title="현재 레벨">Lv.'+a.number+'</span><span title="누적 경험치">✦ '+a.current+' XP</span><span title="별 코인">'+(showLabels?'별 코인 ':'◉ ')+v.coins+'</span>';
 }
 function home(){
  const e=planExam(),next=e?dateAge(e[1]):null, pink=S.theme==="pink";
@@ -119,15 +120,18 @@ function questionPassage(q){
 function quizPage(){
  const all=chooseQuiz(),q=all.find(x=>x.id===quiz.id),partNames=D.topics.map(x=>x[1]),band=chosenDifficulty();
  const testMode=S.practiceMode==="test",locked=!!q&&testMode&&q.part<=4, graded=!!q&&quiz.choice!==null&&(!testMode||quiz.reveal), after=quiz.choice!==null;
- const top=header("영어 트랙","문제 풀기 · 실전 연습","자체 제작 문제예요. 공식 기출이나 점수 환산이 아니에요.",learnTabs())+'<section class="panel official-practice"><div><b>공식 예제가 필요하다면</b><p>ETS에서 공개한 원본 예제를 확인할 수 있어요.</p></div><a class="btn light" href="https://www.kr.ets.org/toeic/test-takers/prepare.html" target="_blank" rel="noopener noreferrer">ETS 공식 예제 자료</a></section>';
- const panel='<section class="panel"><div class="row between"><div class="row"><label class="field">파트<select id="part"><option value="0">전체</option>'+partNames.map((v,i)=>'<option value="'+(i+1)+'" '+(quiz.part===i+1?"selected":"")+'>Part '+(i+1)+' · '+h(v)+'</option>').join("")+'</select></label><label class="field">난이도'+formSelect("difficulty",Object.entries(bandNames),S.difficulty)+'</label><label class="field">풀이 방식'+formSelect("practiceMode",[["learn","학습 모드"],["test","실전 모드"]],S.practiceMode)+'</label></div><div class="row"><button class="btn '+(quiz.mode==="all"?"":"light")+'" data-mode="all">문제 풀기</button><button class="btn '+(quiz.mode==="review"?"":"light")+'" data-mode="review">복습 '+due().length+'개</button></div></div><p class="small seg">'+(quiz.mode==="review"?"복습에서는 모든 난이도의 오답·복습 예정 문항이 나와요.":"현재 "+h(bandNames[band])+" 세트 · "+all.length+"문항. 점수대는 학습 경로만 바꿔요.")+'</p></section>';
- if(!q)return top+panel+'<section class="panel"><h2>'+(quiz.mode==="review"?"지금 복습할 문제가 없어요":"이 파트의 선택 난이도 문제는 아직 없어요")+'</h2><p>파트를 전체로 바꾸거나 난이도에서 ‘모든 난이도’를 골라 보세요.</p></section>';
+ const top='<header class="quick-study-title"><h1>실전 문제</h1><p>자체 제작 연습 · 공식 기출 아님</p></header>';
+ const official='<footer class="quiz-reference"><a href="https://www.kr.ets.org/toeic/test-takers/prepare.html" target="_blank" rel="noopener noreferrer">ETS 공식 예제 자료 ↗</a></footer>';
+ const panel='<details class="panel quiz-options"'+(quizOptionsOpen?' open':'')+'><summary><span>파트·난이도 변경</span><small>'+ (quiz.mode==="review"?"복습":quiz.part?"Part "+quiz.part:"전체 파트")+' · '+(testMode?"실전":"학습")+'</small></summary>'+
+  '<div class="quiz-options-body"><div class="row"><label class="field">파트<select id="part"><option value="0">전체</option>'+partNames.map((v,i)=>'<option value="'+(i+1)+'" '+(quiz.part===i+1?"selected":"")+'>Part '+(i+1)+' · '+h(v)+'</option>').join("")+'</select></label><label class="field">난이도'+formSelect("difficulty",Object.entries(bandNames),S.difficulty)+'</label><label class="field">풀이 방식'+formSelect("practiceMode",[["learn","학습 모드"],["test","실전 모드"]],S.practiceMode)+'</label></div>'+
+  '<div class="row"><button class="btn '+(quiz.mode==="all"?"":"light")+'" data-mode="all">문제 풀기</button><button class="btn '+(quiz.mode==="review"?"":"light")+'" data-mode="review">복습 '+due().length+'개</button></div></div></details>';
+ if(!q)return top+panel+'<section class="panel"><h2>'+(quiz.mode==="review"?"지금 복습할 문제가 없어요":"이 파트의 선택 난이도 문제는 아직 없어요")+'</h2><p>파트를 전체로 바꾸거나 난이도에서 ‘모든 난이도’를 골라 보세요.</p></section>'+official;
  const grp=q.group||q.id, hasAudio=!!(q.audio||q.part===1), canListen=!locked||quiz.audioId!==grp, promptAudio=q.audio||(q.part===1?q.choices.map((z,i)=>String.fromCharCode(65+i)+". "+z).join(". "):"");
  const audio=hasAudio?'<div class="row seg"><button type="button" class="btn light" data-audio="'+h(q.id)+'" '+(canListen?"":"disabled")+'>'+(canListen?"듣기 재생":"이 세트는 이미 재생했어요")+'</button><button type="button" class="btn light" data-stop>정지</button></div>':"";
  const script=promptAudio&&(!locked||graded)?'<details class="seg"><summary>듣기 스크립트 보기</summary><p class="passage seg" lang="en">'+h(promptAudio)+'</p></details>':"";
  const notice=locked&&!graded?'<p class="small seg">실전 모드: 듣기 스크립트와 Part 1·2 보기 문장은 해설 전까지 숨겨져요.</p>':"";
- return top+panel+'<section class="panel quiz-card"><div class="row between"><div class="row"><span class="tag">Part '+q.part+' · '+h(partNames[q.part-1])+'</span><span class="tag">'+h(bandNames[q.band||"foundation"])+'</span>'+(q.skill?'<span class="small">'+h(q.skill)+'</span>':"")+'</div><span class="small">'+(all.findIndex(x=>x.id===q.id)+1)+' / '+all.length+'</span></div><p class="question seg">'+h(q.prompt)+'</p><div class="seg">'+questionPassage(q)+'</div>'+audio+notice+'<div class="stack seg">'+q.choices.map((c,i)=>'<button type="button" class="choice '+(graded?(i===q.answer?"correct":quiz.choice===i?"wrong":""):after&&quiz.choice===i?"picked":"")+'" data-answer="'+i+'" '+(after?"disabled":"")+' lang="en">'+String.fromCharCode(65+i)+(locked&&!graded&&q.part<=2?"":". "+h(c))+'</button>').join("")+'</div>'+(graded?'<div id="feedback" tabindex="-1" class="callout"><b>'+(quiz.choice===q.answer?"정답":"정답 "+String.fromCharCode(65+q.answer))+'</b><p>'+h(q.why)+'</p>'+
- (q.description?'<p class="small">'+h(q.description)+'</p>':"")+'</div>':after?'<button type="button" class="btn seg" data-reveal>채점하고 해설 보기</button>':"")+script+'<div class="row seg"><button type="button" data-next="-1" class="btn light">이전</button><button type="button" data-next="1" class="btn">다음 문제</button></div></section>';
+ return top+panel+'<section class="panel quiz-card"><div class="row between"><div class="row"><span class="tag">Part '+q.part+' · '+h(partNames[q.part-1])+'</span><span class="tag">'+h(bandNames[q.band||"foundation"])+'</span>'+(q.skill?'<span class="small">'+h(q.skill)+'</span>':"")+'</div><span class="small">'+(all.findIndex(x=>x.id===q.id)+1)+' / '+all.length+'</span></div><p class="question seg">'+h(q.prompt)+'</p>'+audio+'<div class="seg">'+questionPassage(q)+'</div>'+notice+'<div class="stack seg">'+q.choices.map((c,i)=>'<button type="button" class="choice '+(graded?(i===q.answer?"correct":quiz.choice===i?"wrong":""):after&&quiz.choice===i?"picked":"")+'" data-answer="'+i+'" '+(after?"disabled":"")+' lang="en">'+String.fromCharCode(65+i)+(locked&&!graded&&q.part<=2?"":". "+h(c))+'</button>').join("")+'</div>'+(graded?'<div id="feedback" tabindex="-1" class="callout"><b>'+(quiz.choice===q.answer?"정답":"정답 "+String.fromCharCode(65+q.answer))+'</b><p>'+h(q.why)+'</p>'+
+ (q.description?'<p class="small">'+h(q.description)+'</p>':"")+'</div>':after?'<button type="button" class="btn seg" data-reveal>채점하고 해설 보기</button>':"")+script+'<div class="row seg"><button type="button" data-next="-1" class="btn light">이전</button><button type="button" data-next="1" class="btn">다음 문제</button></div></section>'+official;
 }
 function concepts(){
  return header("영어 트랙","파트별 핵심 개념","설명을 읽고, 기억나는지 바로 한 문제로 확인해요.",learnTabs())+'<section class="panel">'+D.topics.map(([i,n,b,e,p])=>'<details><summary>Part '+i+' · '+h(n)+'</summary><p class="lead seg">'+h(b)+'</p><p>'+h(e)+'</p><div class="callout"><b>혼자 해보기</b> '+h(p)+'</div><button type="button" class="btn light" data-askpart="'+i+'">이 파트 연습</button></details>').join("")+'</section>';
@@ -196,7 +200,7 @@ function interviewPage(){
 function profile(){
  return header("내 공간","나의 공부와 준비 기록",me.signedIn?"로그인한 계정의 기록이에요.":"둘러보기 기록은 이 브라우저에만 저장돼요.")+
  '<section class="panel"><div class="row between"><div><p class="eyebrow">기록 저장</p><h2>'+h(syncNote||(me.signedIn?"계정에 저장":"이 브라우저에 저장"))+'</h2></div>'+ (me.signedIn?'<a class="btn light" href="/auth/signout" target="_top">로그아웃</a>':me.login?'<a class="btn" href="/auth/login?return_to=%2F%23profile" target="_top">로그인</a>':'<span class="tag warn">계정 로그인 설정 대기</span>')+'</div>'+
- '<p>풀어본 문제 '+learned().length+'개 · 지금 복습할 문제 '+due().length+'개</p><p class="small">문제·복습·난이도·수집·준비 체크를 저장해요. 기기 데이터 삭제나 시크릿 모드에서는 체험 기록이 남지 않을 수 있어요. 이름·건강 정보·지원 서류는 받지 않아요.</p><div class="row seg">'+(me.signedIn&&Object.keys(demoGet()).length?'<button class="btn light" data-import>이 브라우저의 체험 기록 가져오기</button>':'')+'<button class="btn light" data-clear>내 기록 지우기</button></div></section>';
+ '<div class="record-rewards row" aria-label="내 수집 보상">'+vStats(true)+'</div><p>풀어본 문제 '+learned().length+'개 · 지금 복습할 문제 '+due().length+'개</p><p class="small">문제·복습·난이도·수집·준비 체크를 저장해요. 기기 데이터 삭제나 시크릿 모드에서는 체험 기록이 남지 않을 수 있어요. 이름·건강 정보·지원 서류는 받지 않아요.</p><div class="row seg">'+(me.signedIn&&Object.keys(demoGet()).length?'<button class="btn light" data-import>이 브라우저의 체험 기록 가져오기</button>':'')+'<button class="btn light" data-clear>내 기록 지우기</button></div></section>';
 }
 let appInstallPrompt=null;
 function appIsStandalone(){return !!window.matchMedia?.("(display-mode: standalone)")?.matches||window.navigator?.standalone===true;}
@@ -250,6 +254,8 @@ function render(move=false){
  if(section!=="focus")focusImmersive=false;
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap","vocab","grammar","quiz"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  focusSound.rememberPanel();focusYouTube.rememberPanel();
+ const wasQuizOptions=root.querySelector(".quiz-options");
+ if(wasQuizOptions)quizOptionsOpen=section==="quiz"&&wasQuizOptions.open;
  const academic=academyPaths.includes(section), academy=Q("#academy-nav");
  if(academy){academy.hidden=!academic;academy.innerHTML=academic?studyGuide.nav():"";}
  document.body?.classList.toggle("academy-active",academic);
@@ -332,10 +338,10 @@ root.addEventListener("click",async(e)=>{
 });
 root.addEventListener("change",e=>{
  const t=e.target,d=t.dataset;if(d.check!==undefined){if(d.check==="domestic")S.domestic=t.checked;else if(t.checked)S.checks[d.check]=true;else delete S.checks[d.check];save();render();if(d.check.startsWith("credential:")){const row=Q('[data-check="'+d.check+'"]');if(row){const details=row.closest("details");if(details)details.open=true;row.focus({preventScroll:true});}}return;}
- if(t.id==="part"){quiz.part=+t.value;quiz.id="";quiz.choice=null;render();}
+ if(t.id==="part"){quiz.part=+t.value;quiz.id="";quiz.choice=null;render();Q("#part")?.focus({preventScroll:true});return;}
  if(t.id==="month"){S.month=t.value;render();}
  if(t.id==="minutes"&&FOCUS_OPTIONS.includes(+t.value)){S.minutes=+t.value;save();render();}
- if(t.id==="difficulty"||t.id==="practiceMode"||t.id==="practiceScore"){S[t.id]=t.id==="practiceScore"&&t.value!==""?Math.min(990,Math.max(10,Number(t.value)||10)):t.value;quiz.id="";quiz.choice=null;quiz.audioId="";save();render();return;}
+ if(t.id==="difficulty"||t.id==="practiceMode"||t.id==="practiceScore"){S[t.id]=t.id==="practiceScore"&&t.value!==""?Math.min(990,Math.max(10,Number(t.value)||10)):t.value;quiz.id="";quiz.choice=null;quiz.audioId="";save();render();Q("#"+t.id)?.focus({preventScroll:true});return;}
  const fields={test:"test",toeic:"toeic",level:"level",taken:"taken",published:"published",fitDate:"fitDate",fitGrade:"fitGrade",deadline:"targetDate"};
  if(fields[t.id]){S[fields[t.id]]=t.value;save();render();}
 });

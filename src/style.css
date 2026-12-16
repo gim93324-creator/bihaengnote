@@ -308,3 +308,30 @@ body:has(.focus-stage[open]){overflow:hidden}
 .webapp-install-grid p{line-height:1.65}
 .foot a+a{margin-inline-start:10px}
 @media(max-width:550px){.webapp-card{gap:12px}.webapp-icon{width:64px;height:64px}.webapp-install-grid{grid-template-columns:1fr;gap:0}}
+
+/* Keep the first prompt and the first flashcard above setup menus. */
+.quick-study-title{margin:0;padding:11px 0 9px}
+.quick-study-title h1{font-size:clamp(1.65rem,5vw,2.55rem);margin:0;line-height:1.2;letter-spacing:-.04em}
+.quick-study-title p{margin:3px 0 0;font-size:.84rem;color:var(--muted)}
+.quiz-options{padding:0 13px;margin:0 0 10px}
+.quiz-options summary{min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:720;padding:5px 0;line-height:1.25}
+.quiz-options summary::-webkit-details-marker{display:none}
+.quiz-options summary::before{content:"›";font-size:1.15rem}
+.quiz-options[open] summary::before{content:"⌄"}
+.quiz-options summary small{margin-left:auto;text-align:end;color:var(--muted);font-size:.75rem}
+.quiz-options-body{display:grid;gap:8px;padding:0 0 10px}
+.quiz-options-body .field{min-width:0;flex:1 1 125px}
+.quiz-options-body select{max-width:100%}
+.quiz-reference{margin:10px 0;min-height:44px;display:flex;align-items:center;font-size:.86rem}
+.record-rewards{gap:8px;flex-wrap:wrap;margin-top:11px}
+.record-rewards span{font-size:.82rem;border:1px solid var(--line);padding:4px 8px;border-radius:99px;color:var(--muted)}
+.academy-word + .academy-modes,.academy-empty + .academy-modes{margin-top:12px}
+.academy-vocab-options .academy-track{margin-bottom:8px}
+#academy-word,#academy-answer{scroll-margin-top:118px}
+@media(max-width:420px){
+ .bar .top-progress{display:none}
+ .bar .top{gap:6px}
+ .bar .brand{min-width:0;flex:1 1 auto;overflow:hidden}
+ .bar .mark-text{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .bar .top-settings,.bar #account{flex:none}
+}
