@@ -97,7 +97,7 @@ const focusSound=(()=>{
   if(!playable()){message="집중 타이머를 시작한 뒤 소리를 켜 주세요.";status();return;}
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio){message="이 브라우저에서는 집중 사운드를 지원하지 않아요.";status();return;}
-  wanted=true;message="";const run=++revision;
+  focusYouTube.stop();wanted=true;message="";const run=++revision;
   try{
    context??=new Audio();
    if(context.state!=="running")await context.resume();
@@ -129,5 +129,6 @@ const focusSound=(()=>{
   e.target.closest(".focus-sound").querySelector("output").textContent=volume+"%";
   message="";storePrefs();status();
  });
- return {rememberPanel,panel,sync};
+ function mute(){wanted=false;message="";stopGraph();status();}
+ return {rememberPanel,panel,sync,mute};
 })();

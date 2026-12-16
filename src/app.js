@@ -67,21 +67,21 @@ function focusStage(sec){
  const going=!!focusTimer.end, done=!going&&sec===0;
  return '<dialog class="focus-stage" aria-labelledby="focus-stage-title"><section class="focus-art focus-stage-scene">'+focusArtwork()+
  '<header class="focus-stage-header"><h2 id="focus-stage-title">☾ 집중 공부방</h2><button type="button" class="focus-stage-btn" data-focus-close>공부방으로 돌아가기</button></header>'+
- '<div class="focus-stage-widget"><p class="focus-stage-phase">'+(done?"집중 완료":going?"집중하는 시간":"잠시 멈춤")+'</p>'+
+ '<div class="focus-stage-widget">'+(focusRest.active()?focusRest.stage():'<p class="focus-stage-phase">'+(done?"집중 완료":going?"집중하는 시간":"잠시 멈춤")+'</p>'+
  '<div class="focus-stage-clock" data-focus-clock role="timer" aria-label="남은 집중 시간">'+focusText(sec)+'</div>'+
  '<progress class="focus-stage-meter" aria-label="집중 진행률" max="'+focusTimer.total+'" value="'+(focusTimer.total-sec)+'"></progress>'+
- '<div class="focus-stage-actions">'+(done?'<button type="button" class="focus-stage-btn" data-focus-close>마치기</button>':'<button type="button" class="focus-stage-btn" data-focus-toggle>'+ (going?"일시정지":"계속 집중")+'</button>')+
- '</div>'+focusSound.panel()+'</div></section></dialog>';
+ '<div class="focus-stage-actions">'+(done?'<button type="button" class="focus-stage-btn" data-rest-start>5분 휴식</button><button type="button" class="focus-stage-btn" data-focus-close>마치기</button>':'<button type="button" class="focus-stage-btn" data-focus-toggle>'+ (going?"일시정지":"계속 집중")+'</button>')+
+ '</div>'+(!done?focusSound.panel()+focusYouTube.panel():""))+'</div></section></dialog>';
 }
 function closeFocusStage(){
- focusImmersive=false;render();Q("[data-focus-open], [data-focus-toggle]")?.focus({preventScroll:true});
+ focusImmersive=false;render();Q("[data-rest-open], [data-focus-open], [data-focus-toggle]")?.focus({preventScroll:true});
 }
 function focusPage(){
  const sec=focusTimer.end?Math.max(0,Math.ceil((focusTimer.end-Date.now())/1000)):focusTimer.remaining;
  return '<section class="focus-head"><p class="eyebrow">☾　YOUR COZY STUDY SPACE</p><h1>오늘도 한 문제만 더.</h1><p class="lead">15분부터 최대 45분까지. 한 번에 부담 없이 집중해요.</p></section><section class="focus-art">'+focusArtwork()+
- '<div class="focus-foreground"><p class="eyebrow">STILL STUDY ROOM · SOFT LIGHT</p><h2>조용히 공부하는 시간</h2></div></section><section class="panel focus-panel"><p class="eyebrow">집중 타이머</p><div class="timer stat" id="focus-count" data-focus-clock>'+focusText(sec)+'</div><div class="row">'+maxFocus.map(n=>'<button class="btn '+(n*60===focusTimer.total?"soft":"light")+'" data-focus-min="'+n+'" aria-pressed="'+(n*60===focusTimer.total)+'">'+n+'분</button>').join("")+'</div><div class="row seg">'+
- (focusTimer.end?'<button class="btn" data-focus-open>집중 화면 열기</button>':'<button class="btn" data-focus-toggle>'+(sec>0&&sec<focusTimer.total?"계속 집중":"집중 시작")+'</button>')+
- '<button class="btn light" data-focus-reset>초기화</button></div></section>'+(focusImmersive?focusStage(sec):"");
+ '<div class="focus-foreground"><p class="eyebrow">STILL STUDY ROOM · SOFT LIGHT</p><h2>조용히 공부하는 시간</h2></div></section><section class="panel focus-panel"><p class="eyebrow">집중 타이머</p><div class="timer stat" id="focus-count" data-focus-clock>'+focusText(sec)+'</div><div class="row">'+maxFocus.map(n=>'<button class="btn '+(n*60===focusTimer.total?"soft":"light")+'" data-focus-min="'+n+'" aria-pressed="'+(n*60===focusTimer.total)+'"'+(focusRest.active()?" disabled":"")+'>'+n+'분</button>').join("")+'</div><div class="row seg">'+
+ (focusRest.active()?focusRest.button():((focusTimer.end?'<button class="btn" data-focus-open>집중 화면 열기</button>':'<button class="btn" data-focus-toggle>'+(sec>0&&sec<focusTimer.total?"계속 집중":"집중 시작")+'</button>')+
+ (!focusTimer.end&&sec===0?'<button class="btn light" data-rest-start>5분 휴식</button>':'')+'<button class="btn light" data-focus-reset>초기화</button>'))+'</div></section>'+(focusImmersive?focusStage(sec):"");
 }
 function plan(remaining){
  if(remaining===null)return ["시험일을 고르기","일정을 골라야 시험일까지의 계획을 만들 수 있어요."];
@@ -233,7 +233,7 @@ function render(move=false){
  section=paths.includes(v)?v:"home";
  if(section!=="focus")focusImmersive=false;
  document.querySelectorAll("nav a").forEach(a=>{const x=a.hash.slice(1),match=x===section||(x==="learn"&&["concepts","roadmap"].includes(section))||(x==="career"&&["interview","credentials","feed"].includes(section)); if(match)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- focusSound.rememberPanel();
+ focusSound.rememberPanel();focusYouTube.rememberPanel();
  root.className=section==="home"?"":"page";root.innerHTML=pages[section]();personalArt.paint();const counter=Q("#top-progress");if(counter){counter.innerHTML=["home","learn","quiz","focus","village","concepts","roadmap","calendar"].includes(section)?vStats():"";counter.hidden=!counter.innerHTML;}accountLink();
  if(focusImmersive){
   const dialog=Q(".focus-stage");
@@ -241,7 +241,7 @@ function render(move=false){
    dialog.addEventListener("cancel",e=>{e.preventDefault();closeFocusStage();});
    if(dialog.showModal)dialog.showModal();
    else dialog.setAttribute("open","");
-   dialog.querySelector("[data-focus-toggle], [data-focus-close]")?.focus({preventScroll:true});
+   dialog.querySelector("[data-rest-start], [data-rest-leave], [data-focus-toggle], [data-focus-close]")?.focus({preventScroll:true});
   }
  }
  focusSound.sync();
@@ -314,13 +314,14 @@ root.addEventListener("change",e=>{
 });
 /* PERSONAL_ART_MODULE */
 /* FOCUS_SOUND_MODULE */
+/* FOCUS_EXTRAS_MODULE */
 async function start(){
  try{
   const [data,identity]=await Promise.all([fetch("/api/content").then(x=>{if(!x.ok)throw Error();return x.json()}),fetch("/api/me").then(x=>x.json()).catch(()=>({}))]);D=data;me=identity;
   if(me.signedIn&&me.sync){const r=await fetch("/api/progress").catch(()=>null);syncNote=r?.ok?"계정에 저장":"계정 기록을 불러올 수 없어요.";if(!r?.ok)me.sync=false;S=fresh(r?.ok?(await r.json()).progress:{});}
   else S=fresh(me.signedIn?{}:demoGet());
   S.minutes=FOCUS_OPTIONS.includes(+S.minutes)?+S.minutes:(+S.minutes>45?45:25);
-  vRead();loadFocus();render();window.addEventListener("hashchange",()=>{if("speechSynthesis" in window){voiceVersion++;speechSynthesis.cancel();}render(true);});
+  vRead();loadFocus();focusRest.restore();render();window.addEventListener("hashchange",()=>{if("speechSynthesis" in window){voiceVersion++;speechSynthesis.cancel();}render(true);});
  }catch{root.innerHTML='<section class="panel seg"><h1>잠시 후 다시 시도해 주세요</h1><p>학습 데이터를 불러오지 못했어요.</p><a class="btn seg" href="/">다시 불러오기</a></section>';}
 }
 // Paint first, even if browser image storage is unavailable or slow.

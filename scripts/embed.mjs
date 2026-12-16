@@ -2,7 +2,7 @@ import fs from "node:fs";
 import {careerMaterials,newQuestions} from "../src/materials.mjs";
 const r=f=>fs.readFileSync("src/"+f,"utf8");
 const html=r("index.html");
-const app=["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(r).join("\n").replace("/* PERSONAL_ART_MODULE */",()=>r("personal-theme.js")).replace("/* FOCUS_SOUND_MODULE */",()=>r("focus-sound.js"));
+const app=["world.js","readiness.mjs","collectible-art.mjs","collection.mjs","app.js"].map(r).join("\n").replace("/* PERSONAL_ART_MODULE */",()=>r("personal-theme.js")).replace("/* FOCUS_SOUND_MODULE */",()=>r("focus-sound.js")).replace("/* FOCUS_EXTRAS_MODULE */",()=>r("focus-extras.js"));
 const css=r("world.css").replaceAll(/url\(['"]?assets\/rainy-(?:focus-scene|study-hero)\.webp['"]?\)/g,'url("/assets/cozy-cover.svg")')+"\n"+r("style.css");
 const vals=[html,app,css,r("favicon.svg"),r("cozy-cover.svg"),r("palace.svg")];
 const feed=JSON.parse(r("jeju-feed.json"));
