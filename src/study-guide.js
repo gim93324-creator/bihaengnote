@@ -54,6 +54,7 @@ const studyGuide=(()=>{
   }
   return {today,daily,week,remaining:Math.max(0,Math.min(dailyGoal-daily,weeklyGoal-week))};
  }
+ const capBlocks=(w,p=period())=>bucket(w)==="toeic"&&notSeen(w)&&!checkDates[w.id]&&p.remaining===0;
  function resetWordSet(){wordId="";reveal=false;batchDecisions=0;reviewDecisions=new Set();remote=null;}
  const newOpen=()=>mode!=="new"||(batchDecisions<lessonSize&&(track!=="toeic"||period().remaining>0));
  const plainNew=()=>mode==="new"&&level==="all"&&!keyword;
@@ -131,12 +132,13 @@ const studyGuide=(()=>{
   const short=cardArt&&mode!=="review"&&w.word.length<=13;
   const wordTitle='<h2 id="academy-word" lang="en" tabindex="-1">'+h(w.word)+'</h2>';
   const wordDisplay=cardArt?'<div class="study-word-illustrated'+(short?' study-word-on-board':mode==="review"?' study-word-review':'')+'">'+cardArt+wordTitle+'</div>':wordTitle;
+  const markActions=capBlocks(w,p)?'<p class="small" role="status">'+(p.week>=weeklyGoal?"이번 주 새 단어 100개":"오늘 새 단어 30개")+'를 모두 채웠어요. 뜻과 발음은 계속 볼 수 있어요.</p>'+btn("speak","🔊 발음","academy-secondary-action"):'<div class="academy-two-actions">'+btn("again","↺ 다시 볼래요","academy-secondary-action")+btn("known","✓ 외웠어요","academy-primary")+'</div>';
   const source=w.via==="wikt"?'<a class="word-card-source" href="https://en.wiktionary.org/wiki/'+encodeURIComponent(w.word)+'#English" target="_blank" rel="noopener noreferrer">뜻 출처 · 위키낱말사전 ↗</a>':'';
   return head+'<section class="academy-card academy-word" aria-labelledby="academy-word"><div class="academy-card-meta"><span>'+h(w.topic)+' · '+h(levels[w.band])+'</span><span>'+label+'</span></div>'+wordDisplay+
    (!reveal?'<div class="academy-two-actions">'+btn("reveal",w.example?"뜻과 예문 보기":"뜻 보기","academy-primary")+btn("speak","🔊 발음","academy-secondary-action")+'</div>':
    '<div class="academy-word-answer" id="academy-answer" tabindex="-1"><h3>'+h(w.meaning)+'</h3><p class="academy-pos">'+h(w.pos)+'</p>'+
    (w.collocation?line("함께 쓰는 말",w.collocation,"en"):"")+(w.example?line("예문",w.example,"en"):"")+(w.translation?'<p class="academy-translation">'+h(w.translation)+'</p>':"")+(w.gloss?line("쉬운 영어 뜻",w.gloss,"en"):"")+source+'</div>'+
-   '<div class="academy-two-actions">'+btn("again","↺ 다시 볼래요","academy-secondary-action")+btn("known","✓ 외웠어요","academy-primary")+'</div>')+
+   markActions)+
    '<div class="academy-card-paging">'+btn("prev","‹ 이전","academy-quiet")+btn("next","다음 ›","academy-quiet")+(mode==="all"&&remote?.next!==null?btn("next-page","다음 묶음","academy-quiet"):"")+'</div></section>'+options+credits();
  }
  function outline(){
@@ -176,6 +178,7 @@ const studyGuide=(()=>{
   else if(action==="speak"){if(w)speak(w.word);return;}
   else if(action==="reveal"){reveal=true;draw("#academy-answer");return;}
   else if(w&&["known","again"].includes(action)){
+   if(capBlocks(w)){draw("#academy-answer");return;}
    if(!initialWords.has(w.id))savedWords.set(w.id,w);
    if(!checkDates[w.id]&&!schedule[w.id])checkDates[w.id]=kstDate();
    if(action==="known"){known.add(w.id);const step=Math.min((schedule[w.id]?.step||0)+1,4);schedule[w.id]={step,due:Date.now()+[0,1,3,7,14][step]*day};}
