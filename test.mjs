@@ -55,6 +55,8 @@ test("all browser views render and key client behaviors are functional",async()=
   location.hash="#"+route;vm.runInContext("render()",ctx);assert.match(root.innerHTML,/<h1>/,route);if(route==="settings")assert.match(root.innerHTML,/내 테마 가져오기/);}
  location.hash="#quiz";vm.runInContext("render()",ctx);
  assert.match(root.innerHTML,/ETS 공식 예제 자료/);
+ assert.match(root.innerHTML,/href="https:\/\/exam\.toeic\.co\.kr\/content\/common\/realQuestion\.php"/);
+ assert.match(root.innerHTML,/YBM 공식 기출 19차 · 무료 영상/);
  await handlers.click({target:{closest:()=>({dataset:{answer:"0"}})}});
  assert.match(root.innerHTML,/정답/);assert.match([...store.values()][0],/"b1"/);
  location.hash="#career";vm.runInContext('S.toeic=650; S.taken="2026-03-01"; S.published="2026-03-12"; S.domestic=true; render()',ctx);assert.match(root.innerHTML,/어학 기준 충족/);

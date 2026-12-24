@@ -322,7 +322,10 @@ body:has(.focus-stage[open]){overflow:hidden}
 .quiz-options-body{display:grid;gap:8px;padding:0 0 10px}
 .quiz-options-body .field{min-width:0;flex:1 1 125px}
 .quiz-options-body select{max-width:100%}
-.quiz-reference{margin:10px 0;min-height:44px;display:flex;align-items:center;font-size:.86rem}
+.quiz-reference{margin:10px 0;display:grid;gap:4px;font-size:.86rem}
+.quiz-reference>a{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+.quiz-official-card{padding:10px 13px;border:1px solid var(--line);border-radius:12px}
+.quiz-official-card small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
 .record-rewards{gap:8px;flex-wrap:wrap;margin-top:11px}
 .record-rewards span{font-size:.82rem;border:1px solid var(--line);padding:4px 8px;border-radius:99px;color:var(--muted)}
 .academy-word + .academy-modes,.academy-empty + .academy-modes{margin-top:12px}
